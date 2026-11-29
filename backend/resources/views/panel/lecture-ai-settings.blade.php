@@ -19,5 +19,15 @@
         <button class="btn primary">ذخیره تنظیمات</button>
     </form>
     <form method="post" action="{{ route('panel.lecture-ai.models') }}" style="margin-top:16px">@csrf<button class="btn">دریافت / تازه‌سازی مدل‌ها</button></form>
+    <hr>
+    <h2>کلید ارسال به پنل</h2>
+    <p class="muted">{{ $hasPublishToken ? 'کلید ارسال فعال است.' : 'هنوز کلید ارسال تنظیم نشده است.' }} کلید را در Lecture Studio هم وارد کنید.</p>
+    <form method="post" action="{{ route('panel.lecture-ai.publish-token') }}">
+        @csrf
+        <label for="publish-token">کلید جدید</label>
+        <input id="publish-token" name="publish_token" type="password" dir="ltr" autocomplete="new-password" minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" required>
+        @error('publish_token') <p role="alert">{{ $message }}</p> @enderror
+        <button class="btn" type="submit">ذخیرهٔ کلید ارسال</button>
+    </form>
 </section>
 @endsection
