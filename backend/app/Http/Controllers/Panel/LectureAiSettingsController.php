@@ -15,7 +15,23 @@ class LectureAiSettingsController extends Controller
     {
         $row = $settings->row();
         return response()->view('panel.lecture-ai-settings', ['settings' => $row,
+            'hasPublishToken' => DB::table('lecture_studio_settings')->where('id', 1)->exists() || strlen((string) config('lecture_studio.publish_token')) >= 32,
             'models' => json_decode($row?->models ?? '[]', true)])->header('Cache-Control', 'no-store');
+    }
+
+    public function savePublishToken(Request $request)
+    {
+        $token = $request->input('publish_token');
+        if (!is_string($token) || !preg_match('/^[a-fA-F0-9]{64}$/D', $token)) {
+            return back()->withErrors(['publish_token' => 'کلید ارسال باید ۶۴ نویسهٔ هگزادسیمال باشد.']);
+        }
+        $hash = hash('sha256', $token);
+        $import = config('lecture_studio.import_token');
+        if (is_string($import) && hash_equals(hash('sha256', $import), $hash)) {
+            return back()->withErrors(['publish_token' => 'کلید ارسال باید با کلید ورود سخنرانی‌ها متفاوت باشد.']);
+        }
+        DB::table('lecture_studio_settings')->updateOrInsert(['id' => 1], ['publish_token_hash' => $hash]);
+        return back()->with('status', 'کلید ارسال به پنل ذخیره شد.');
     }
 
     public function save(Request $request, LectureAiSettings $settings)

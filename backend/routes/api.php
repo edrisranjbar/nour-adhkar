@@ -59,6 +59,9 @@ Route::prefix('auth')->group(function () {
 Route::get('scholars', [ScholarController::class, 'index']);
 Route::get('lecture-studio/scholars/{scholarId}/lectures', \App\Http\Controllers\LectureStudioImportController::class)
     ->whereNumber('scholarId')->middleware('throttle:20,1');
+Route::patch('lecture-studio/scholars/{scholarId}/lectures/{lectureId}/description',
+    [\App\Http\Controllers\LectureStudioImportController::class, 'publish'])
+    ->whereNumber(['scholarId', 'lectureId'])->middleware('throttle:10,1');
 Route::get('adhkars', [AdhkarController::class, 'index']);
 Route::get('collections', [CollectionController::class, 'index']);
 Route::get('collections/{slug}', [CollectionController::class, 'show']);
