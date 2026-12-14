@@ -15,6 +15,8 @@ Route::prefix('admin')->name('panel.')->group(function () {
 
     Route::middleware(PanelAdmin::class)->group(function () {
         Route::post('logout', [Panel\AuthController::class, 'logout'])->name('logout');
+        Route::get('settings/countdown', [Panel\EventCountdownController::class, 'index'])->name('countdown.index');
+        Route::post('settings/countdown', [Panel\EventCountdownController::class, 'save'])->name('countdown.save');
         Route::get('settings/lecture-ai', [Panel\LectureAiSettingsController::class, 'edit'])->name('lecture-ai.edit');
         Route::put('settings/lecture-ai', [Panel\LectureAiSettingsController::class, 'save'])->name('lecture-ai.save');
         Route::post('settings/lecture-ai/publish-token', [Panel\LectureAiSettingsController::class, 'savePublishToken'])
