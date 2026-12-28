@@ -161,7 +161,7 @@ function documentPage(data) {
     '<meta property="og:url" content="' + esc(data.url) + '"><meta property="og:image" content="' + SITE + '/images/og-cover.jpg">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(data.title) + '">' +
     '<meta name="twitter:description" content="' + esc(data.description) + '"><meta name="twitter:image" content="' + SITE + '/images/og-cover.jpg">\n' +
-    '<style>' + CSS + '</style>\n' + schema + '\n</head>\n<body>' +
+    '<style>' + CSS + '</style>\n' + schema + '\n<script defer src="/worker-update.js?v=1"></script></head>\n<body>' +
     '<header><div class="wrap"><a class="brand" href="/"><img src="/icons/logo.png" alt="" width="32" height="32"><span>اذکار نور</span></a>' +
     '<button class="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="منوی اصلی">'+icon('menu')+icon('x')+'</button>'+
     '<nav id="navigation" aria-label="منوی اصلی"><a href="/adhkar">اذکار و ادعیه</a><a href="/blog">مقالات</a><a href="/lectures" aria-current="page">سخنرانی‌ها</a><a href="/app">اپلیکیشن</a></nav></div></header>' +
