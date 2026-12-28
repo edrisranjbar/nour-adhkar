@@ -78,24 +78,153 @@ function validateCatalog(scholars) {
   return total
 }
 
-const CSS = '@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Regular.woff2) format("woff2");font-weight:400;font-display:swap}' +
-  '@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Bold.woff2) format("woff2");font-weight:700;font-display:swap}' +
-  ':root{color-scheme:light dark;--bg:#f7faf3;--fg:#1d2a1f;--mut:#58665a;--pri:#2f6b3a;--card:#fff;--line:#dfe8da}' +
-  '@media(prefers-color-scheme:dark){:root{--bg:#141c16;--fg:#e8efe6;--mut:#9fb0a2;--pri:#7cc58a;--card:#1c261e;--line:#2b392e}}' +
-  '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.9 Vazirmatn,Tahoma,system-ui,sans-serif}' +
-  'a{color:var(--pri);text-decoration:none!important;text-decoration-line:none!important}a:hover{text-decoration:none!important}a:focus-visible{outline:2px solid var(--pri);outline-offset:3px}' +
-  '.wrap{max-width:56rem;margin:0 auto;padding:0 1rem}header{border-bottom:1px solid var(--line);background:var(--card)}' +
-  'header .wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.65rem 1rem}nav{display:flex;gap:1rem;flex-wrap:wrap;margin-inline-start:auto}' +
-  'nav a{color:var(--mut)}.brand{display:flex;align-items:center;gap:.5rem;color:var(--fg);font-weight:700}.brand img{border-radius:8px}' +
-  'main{padding:1.5rem 0 3rem}h1{font-size:1.75rem;line-height:1.5;margin:.3rem 0 .6rem}h2{font-size:1.25rem;line-height:1.6;margin:1.5rem 0 .5rem}' +
-  '.crumbs{font-size:.9rem;color:var(--mut)}.crumbs a{color:var(--mut)}.lead{color:var(--mut)}' +
-  '.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:.9rem 0;scroll-margin-top:1rem}' +
-  '.scholar-card{display:flex;align-items:center;gap:1rem;color:#fff;padding:1.1rem;background:linear-gradient(145deg,hsl(var(--hue) 55% 42%),hsl(var(--hue) 60% 25%));box-shadow:0 8px 22px hsl(var(--hue) 60% 20% / .18)}' +
-  '.scholar-cover{position:relative;display:grid;place-items:center;flex:0 0 5.5rem;aspect-ratio:1;border-radius:1.5rem;overflow:hidden;background:linear-gradient(145deg,hsl(var(--hue) 55% 55%),hsl(var(--hue) 60% 30%));color:#fff;font-size:2rem;font-weight:700}' +
-  '.scholar-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scholar-info{min-width:0}.scholar-info h2{margin:0 0 .25rem;font-size:1.15rem}.scholar-info h2 a{color:#fff}.scholar-info p{margin:.2rem 0;color:rgb(255 255 255 / .82)}.scholar-info .meta{color:rgb(255 255 255 / .9)}' +
-  '.item h2{margin:0 0 .3rem;font-size:1.1rem}.item p{margin:.35rem 0}.meta{color:var(--mut);font-size:.9rem}' +
-  'audio{display:block;width:100%;margin:.75rem 0;min-height:44px}footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--mut);font-size:.9rem}' +
-  'footer .wrap{display:flex;gap:1rem;flex-wrap:wrap}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}'
+const CSS = `
+@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:#f7f8f3;--fg:#192f27;--mut:#52665e;--pri:#13634d;--card:#fff;--line:#dce4dc;--soft:#e6f2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#111a17;--fg:#f4f4eb;--mut:#b2c5bd;--pri:#98e3be;--card:#192621;--line:#34493f;--soft:#253f33}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.95 Vazirmatn,Tahoma,system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.32em}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.wrap{max-width:68rem;margin:auto;padding-inline:clamp(1rem,4vw,2rem)}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+header .wrap,nav,.brand,footer .wrap,.actions,.profile,.tools,.scholar-card{display:flex;align-items:center;gap:1rem}
+header .wrap,footer .wrap,.actions,.tools,nav{flex-wrap:wrap}
+header .wrap{padding-block:.6rem;gap:.25rem}
+.brand{font-weight:bold;gap:.6rem;font-size:1.15rem;color:var(--fg)}
+.brand img{border-radius:9px}
+nav,.meta,footer,.lead,.scholar-info p,.item p{color:var(--mut)}
+nav,.meta,footer,.scholar-info p{font-size:.9rem}
+nav a,.actions a,footer a{display:inline-flex;align-items:center;min-height:44px}
+header nav{margin-inline-start:auto}
+header nav a{color:var(--mut)}
+nav [aria-current]{color:var(--pri);font-weight:bold;border-bottom:2px solid}
+main{padding-block:1rem 3rem}
+.crumbs{gap:.55rem;line-height:1.5}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.6;margin-block:.6rem}
+h2{font-size:1.2rem;line-height:1.65}
+.tools{margin-block:1.35rem;gap:.7rem}
+input,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:.55rem .9rem;min-height:48px}
+input{flex:1 1 17rem;min-width:0}
+input::placeholder{color:var(--mut)}
+button{cursor:pointer;font-size:.92rem}
+button[aria-pressed=true]{background:var(--pri);color:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
+.item,.profile{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:clamp(1rem,3vw,1.5rem);min-width:0}
+.item:hover,.item:focus-within{border-color:var(--pri)}
+.scholar-card{position:relative;gap:1rem}
+.scholar-card h2 a{color:var(--fg)}
+.scholar-card h2 a:after{content:"";position:absolute;inset:0;border-radius:20px}
+.scholar-card:after{content:"";width:.52rem;height:.52rem;border-left:2px solid var(--pri);border-bottom:2px solid var(--pri);transform:rotate(45deg);flex:none;margin-inline-start:auto}
+.scholar-cover{position:relative;display:grid;place-items:center;flex:none;width:clamp(4rem,18vw,5.75rem);aspect-ratio:1;border-radius:22%;overflow:hidden;background:hsl(var(--hue) 36% 30%);color:white;font-size:2rem;font-weight:bold}
+.scholar-cover img{position:absolute;width:100%;height:100%;object-fit:cover}
+.scholar-info{min-width:0}
+.scholar-card[data-count="0"] .meta{background:var(--bg);color:var(--mut)}
+.scholar-info .meta{display:inline-block;margin-top:.4rem;padding:.1rem .65rem;background:var(--soft);color:var(--pri);border-radius:2rem;font-size:.82rem}
+.profile{margin-top:.6rem;background:var(--soft)}
+summary{cursor:pointer;color:var(--pri);font-weight:700;line-height:2.75rem}
+.profile h1{margin-top:0;font-size:1.45rem}
+.profile .scholar-cover{width:7.5rem}
+.talk{margin-block:1rem;content-visibility:auto;contain-intrinsic-size:auto 260px}
+.talk h2{display:flex;align-items:center;gap:.75rem}
+.talk h2 a{color:var(--fg)}
+.play{display:grid;place-items:center;flex:none;background:var(--pri);color:var(--card);border-radius:50%;width:46px;height:46px;min-height:0;padding:0}
+.play:before{content:"";border:7px solid transparent;border-left:11px solid currentColor;border-right:0;transform:translateX(1px)}
+.play[aria-pressed=true]:before{width:5px;height:14px;border:solid currentColor;border-width:0 4px;transform:none}
+.talk p,article>p{margin-block:.65rem;white-space:pre-line}
+audio{display:block;width:100%;height:44px;margin-block:.85rem}
+.actions{justify-content:space-between;font-size:.9rem;border-top:1px solid var(--line);margin-top:1rem;padding-top:.45rem}
+article:not(.item){max-width:48rem;margin:auto}
+article:not(.item) h2{margin-top:1.5rem}
+footer{border-top:1px solid var(--line);padding-block:1rem}
+@media(max-width:38rem){
+header nav{width:100%;justify-content:space-between;gap:.25rem;font-size:.82rem}
+.profile{align-items:flex-start;display:block}
+.profile .scholar-cover{float:right;width:4rem;margin:0 0 .5rem .85rem}
+.profile details{clear:both}
+.profile h1{font-size:1.15rem;min-height:4rem;display:flex;align-items:center}
+h2{font-size:1.05rem}
+.scholar-card{gap:.7rem;padding:.85rem}
+.tools{margin-block:1rem}
+.tools input{flex-basis:100%}
+.actions{gap:.35rem}
+}
+`
+
+function tools(label, archive = false) {
+  return '<div class="tools" hidden><input type="search" aria-label="' + label + '" placeholder="' + label + '">' +
+    (archive ? '<button type="button" aria-pressed="false">فقط استادان دارای سخنرانی</button>' : '') +
+    '<span class="meta" role="status"></span></div>'
+}
+
+function enhance() {
+  const toolbar = document.querySelector('.tools')
+  if (!toolbar) return
+  const input = toolbar.querySelector('input')
+  const filter = toolbar.querySelector('button')
+  const status = toolbar.querySelector('[role=status]')
+  const normalize = s => s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ً-ْ\s‌]/g,'').toLowerCase()
+  const items = Array.from(document.querySelectorAll('.item'), el => ({
+    el, text: normalize(el.querySelector('h2 a').textContent + ' ' + (el.querySelector('.tagline')?.textContent || ''))
+  }))
+  function update() {
+    const term = normalize(input.value)
+    const active = filter?.getAttribute('aria-pressed') === 'true'
+    let count = 0
+    for (const {el, text} of items) {
+      el.hidden = !text.includes(term) || (active && el.dataset.count === '0')
+      if (el.hidden && el.querySelector("audio")?.paused === false) el.querySelector("audio").pause()
+      if (!el.hidden) count++
+    }
+    status.textContent = count ? count.toLocaleString('fa-IR') + (filter ? ' استاد' : ' سخنرانی') : 'نتیجه‌ای پیدا نشد'
+  }
+  input.addEventListener('input', update)
+  filter?.addEventListener('click', () => {
+    filter.setAttribute('aria-pressed', String(filter.getAttribute('aria-pressed') !== 'true'))
+    update()
+  })
+  toolbar.hidden = false
+  update()
+  let current
+  for (const {el} of items) {
+    const audio = el.querySelector('audio')
+    if (!audio) continue
+    const button = el.querySelector('.play')
+    const title = el.querySelector('h2 a').textContent
+    const sync = () => {
+      button.setAttribute('aria-pressed', String(!audio.paused))
+      button.setAttribute('aria-label', (audio.paused ? 'پخش ' : 'توقف ') + title)
+    }
+    audio.addEventListener('play', () => {
+      if (current && current !== audio) current.pause()
+      current = audio
+      sync()
+    })
+    audio.addEventListener('pause', sync)
+    audio.hidden = true
+    button.onclick = () => {
+      audio.hidden = false
+      if (!audio.paused) return audio.pause()
+      audio.play().catch(error => {
+        if (error.name !== 'AbortError') status.textContent = 'پخش ممکن نشد. اتصال اینترنت را بررسی کنید.'
+        sync()
+      })
+    }
+    sync()
+    button.hidden = false
+  }
+}
+
+function portrait(scholar) {
+  const initial = esc(scholar.name.replace(/^شیخ\s+/, '').trim().slice(0, 1) || scholar.name.slice(0, 1))
+  const photo = photoForScholar(scholar)
+  return '<div class="scholar-cover" aria-hidden="true" style="--hue:' + Number(scholar.hue) + '"><span>' + initial + '</span>' +
+    (photo ? '<img src="' + esc(photo) + '" alt="' + esc(scholar.name) + '" width="112" height="112" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</div>'
+}
 
 function breadcrumb(items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -118,7 +247,7 @@ function documentPage(data) {
     '<header><div class="wrap"><a class="brand" href="/"><img src="/icons/logo.png" alt="" width="32" height="32"><span>اذکار نور</span></a>' +
     '<nav aria-label="منوی اصلی"><a href="/adhkar">اذکار و ادعیه</a><a href="/blog">مقالات</a><a href="/lectures" aria-current="page">سخنرانی‌ها</a><a href="/app">اپلیکیشن</a></nav></div></header>' +
     '<main><div class="wrap">' + data.body + '</div></main><footer><div class="wrap"><span>© اذکار نور</span>' +
-    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer></body></html>'
+    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer>' + (data.body.includes('class="tools"') ? '<script>(' + enhance.toString() + ')()</script>' : '') + '</body></html>'
 }
 
 function writePage(route, html) {
@@ -146,14 +275,10 @@ async function main() {
     const lectures = scholar.lectures
     const route = routeForScholar(scholar)
     routes.push({ route, priority: '0.7' })
-    const countLabel = lectures.length ? lectures.length + ' سخنرانی منتشرشده' : 'هنوز سخنرانی منتشرشده‌ای ندارد'
-    const initial = esc(scholar.name.replace(/^شیخ\s+/, '').trim().slice(0, 1) || scholar.name.slice(0, 1))
-    const photo = photoForScholar(scholar)
-    const cover = '<div class="scholar-cover" aria-hidden="true" style="--hue:' + Number(scholar.hue) + '"><span>' + initial + '</span>' +
-      (photo ? '<img src="' + esc(photo) + '" alt="' + esc(scholar.name) + '" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</div>'
-    return '<article class="item scholar-card" style="--hue:' + Number(scholar.hue) + '">' + cover + '<div class="scholar-info"><h2><a href="' + route + '">' + esc(scholar.name) + '</a></h2>' +
-      (scholar.tagline ? '<p>' + esc(scholar.tagline) + '</p>' : '') +
-      '<p>' + esc(scholar.bio || '') + '</p><p class="meta">' + countLabel + '</p></div></article>'
+    const countLabel = lectures.length ? lectures.length.toLocaleString('fa-IR') + ' سخنرانی' : 'بدون سخنرانی'
+    return '<article class="item scholar-card" data-count="' + lectures.length + '">' + portrait(scholar) + '<div class="scholar-info"><h2><a href="' + route + '">' + esc(scholar.name) + '</a></h2>' +
+      (scholar.tagline ? '<p class="tagline">' + esc(scholar.tagline) + '</p>' : '') +
+      '<p class="meta">' + countLabel + '</p></div></article>'
   }).join('\n')
   const archiveSchema = [breadcrumb([['خانه', SITE + '/'], ['سخنرانی‌ها', archiveUrl]]),
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'آرشیو سخنرانی‌های استادان', url: archiveUrl,
@@ -166,7 +291,7 @@ async function main() {
     description: 'فهرست سخنرانی‌های صوتی استادان در اذکار نور؛ ' + scholars.length + ' استاد و ' + lectureCount + ' فایل صوتی منتشرشده با توضیحات فارسی و پخش مستقیم.',
     url: archiveUrl, schema: archiveSchema,
     body: '<nav class="crumbs" aria-label="مسیر صفحه"><a href="/">خانه</a> › سخنرانی‌ها</nav>' +
-      '<h1>آرشیو سخنرانی‌های استادان</h1><section aria-label="استادان">' + scholarCards + '</section>'
+      '<h1>آرشیو سخنرانی‌های استادان</h1>' + tools('جست‌وجوی نام یا موضوع استاد', true) + '<section class="grid" aria-label="استادان">' + scholarCards + '</section>'
   }))
 
   for (const scholar of scholars) {
@@ -176,12 +301,12 @@ async function main() {
     const cards = lectures.map(lecture => {
       const route = routeForLecture(scholar, lecture)
       routes.push({ route, priority: '0.6' })
-      return '<article class="item"><h2><a href="' + route + '">' + esc(lecture.title) + '</a></h2><p>' +
+      return '<article class="item talk"><h2><button class="play" type="button" hidden></button><a href="' + route + '">' + esc(lecture.title) + '</a></h2><p>' +
         esc(lecture.description) + '</p><audio controls preload="none" aria-label="پخش صوتی: ' + esc(lecture.title) + '">' +
         '<source src="' + esc(lecture.audioUrl) + '" type="audio/mpeg">مرورگر شما از پخش صوتی پشتیبانی نمی‌کند.</audio>' +
-        '<p class="meta"><a href="' + route + '">صفحه سخنرانی</a> · <a href="' + esc(lecture.audioUrl) + '">دریافت فایل صوتی از سرور اذکار نور</a></p></article>'
+        '<div class="actions"><a href="' + route + '">صفحه سخنرانی</a><a href="' + esc(lecture.audioUrl) + '">دریافت فایل صوتی</a></div></article>'
     }).join('\n')
-    const profile = scholar.bio ? '<p class="lead">' + esc(scholar.bio) + '</p>' : ''
+    const profile = scholar.bio ? '<details><summary>درباره استاد</summary><p class="lead">' + esc(scholar.bio) + '</p></details>' : ''
     const empty = '<p class="lead">در کاتالوگ عمومی فعلی، سخنرانی منتشرشده‌ای برای این استاد ثبت نشده است.</p>'
     writePage(scholarRoute.slice(1), documentPage({
       title: scholar.name + '؛ سخنرانی‌های صوتی و درس‌ها | اذکار نور',
@@ -191,8 +316,8 @@ async function main() {
         { '@context': 'https://schema.org', '@type': 'ProfilePage', name: scholar.name, url: scholarUrl,
           inLanguage: 'fa', mainEntity: { '@type': 'Person', name: scholar.name, ...(scholar.bio ? { description: scholar.bio } : {}) } }],
       body: '<nav class="crumbs" aria-label="مسیر صفحه"><a href="/">خانه</a> › <a href="/lectures">سخنرانی‌ها</a> › ' + esc(scholar.name) + '</nav>' +
-        '<h1>سخنرانی‌های ' + esc(scholar.name) + '</h1>' + profile +
-        (lectures.length ? '<section aria-label="سخنرانی‌ها">' + cards + '</section>' : empty)
+        '<div class="profile">' + portrait(scholar) + '<div><h1>سخنرانی‌های ' + esc(scholar.name) + '</h1>' + profile + '</div></div>' +
+        (lectures.length ? tools('جست‌وجو در عنوان سخنرانی‌ها') + '<section aria-label="سخنرانی‌ها">' + cards + '</section>' : empty)
     }))
 
     for (const lecture of lectures) {
