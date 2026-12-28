@@ -29,6 +29,7 @@ use App\Http\Controllers\LectureAiController;
 require __DIR__.'/progress.php';
 Route::post('app-feedback', [AppInboxController::class, 'sendFeedback'])->middleware('throttle:5,1');
 Route::get('app-feedback/mine', [AppInboxController::class, 'myFeedback'])->middleware(['auth:api', 'throttle:60,1']);
+Route::get('event-countdown', [\App\Http\Controllers\Panel\EventCountdownController::class, 'feed'])->middleware('throttle:60,1');
 Route::get('app-notices', [AppInboxController::class, 'notices'])->middleware('throttle:60,1');
 Route::get('app-version', [AppVersionController::class, 'latest'])->middleware('throttle:60,1');
 Route::get('app-versions', [AppVersionController::class, 'index'])->middleware('throttle:60,1');
