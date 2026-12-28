@@ -78,24 +78,53 @@ function validateCatalog(scholars) {
   return total
 }
 
-const CSS = '@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Regular.woff2) format("woff2");font-weight:400;font-display:swap}' +
-  '@font-face{font-family:Vazirmatn;src:url(/fonts/vazir/Vazirmatn-FD-Bold.woff2) format("woff2");font-weight:700;font-display:swap}' +
-  ':root{color-scheme:light dark;--bg:#f7faf3;--fg:#1d2a1f;--mut:#58665a;--pri:#2f6b3a;--card:#fff;--line:#dfe8da}' +
-  '@media(prefers-color-scheme:dark){:root{--bg:#141c16;--fg:#e8efe6;--mut:#9fb0a2;--pri:#7cc58a;--card:#1c261e;--line:#2b392e}}' +
-  '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.9 Vazirmatn,Tahoma,system-ui,sans-serif}' +
-  'a{color:var(--pri);text-decoration:none!important;text-decoration-line:none!important}a:hover{text-decoration:none!important}a:focus-visible{outline:2px solid var(--pri);outline-offset:3px}' +
-  '.wrap{max-width:56rem;margin:0 auto;padding:0 1rem}header{border-bottom:1px solid var(--line);background:var(--card)}' +
-  'header .wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.65rem 1rem}nav{display:flex;gap:1rem;flex-wrap:wrap;margin-inline-start:auto}' +
-  'nav a{color:var(--mut)}.brand{display:flex;align-items:center;gap:.5rem;color:var(--fg);font-weight:700}.brand img{border-radius:8px}' +
-  'main{padding:1.5rem 0 3rem}h1{font-size:1.75rem;line-height:1.5;margin:.3rem 0 .6rem}h2{font-size:1.25rem;line-height:1.6;margin:1.5rem 0 .5rem}' +
-  '.crumbs{font-size:.9rem;color:var(--mut)}.crumbs a{color:var(--mut)}.lead{color:var(--mut)}' +
-  '.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:.9rem 0;scroll-margin-top:1rem}' +
-  '.scholar-card{display:flex;align-items:center;gap:1rem;color:#fff;padding:1.1rem;background:linear-gradient(145deg,hsl(var(--hue) 55% 42%),hsl(var(--hue) 60% 25%));box-shadow:0 8px 22px hsl(var(--hue) 60% 20% / .18)}' +
-  '.scholar-cover{position:relative;display:grid;place-items:center;flex:0 0 5.5rem;aspect-ratio:1;border-radius:1.5rem;overflow:hidden;background:linear-gradient(145deg,hsl(var(--hue) 55% 55%),hsl(var(--hue) 60% 30%));color:#fff;font-size:2rem;font-weight:700}' +
-  '.scholar-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scholar-info{min-width:0}.scholar-info h2{margin:0 0 .25rem;font-size:1.15rem}.scholar-info h2 a{color:#fff}.scholar-info p{margin:.2rem 0;color:rgb(255 255 255 / .82)}.scholar-info .meta{color:rgb(255 255 255 / .9)}' +
-  '.item h2{margin:0 0 .3rem;font-size:1.1rem}.item p{margin:.35rem 0}.meta{color:var(--mut);font-size:.9rem}' +
-  'audio{display:block;width:100%;margin:.75rem 0;min-height:44px}footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--mut);font-size:.9rem}' +
-  'footer .wrap{display:flex;gap:1rem;flex-wrap:wrap}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}'
+const CSS = fs.readFileSync(new URL('./lectures.css', import.meta.url), 'utf8')
+const fa = n => n.toLocaleString('fa-IR')
+const icon = d => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+const arrow = icon('M14 6l-6 6 6 6')
+const wave = '<svg class="wave" aria-hidden="true" viewBox="0 0 320 110">' +
+  Array.from({length:64}, (_,i)=>{
+    const h = 2 + Math.sin(i*Math.PI/64)**2 * (12+36*Math.cos(i*.19)**2) * (.65+.35*Math.sin(i*1.7))
+    return '<path d="M'+(i*5+2)+' '+(55-h).toFixed(1)+'v'+(2*h).toFixed(1)+'"/>'
+  }).join('') + '</svg>'
+
+function portrait(scholar) {
+  const photo = photoForScholar(scholar)
+  return '<span class="portrait" aria-hidden="true">'+esc(scholar.name.replace(/^شیخ\s+/, '').slice(0,1))+
+    (photo ? '<img loading="lazy" src="'+esc(photo)+'" alt="" onerror="this.remove()">' : '')+'</span>'
+}
+
+function search(label) {
+  return '<label class="search" hidden>'+icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')+
+    '<input type="search" aria-label="'+label+'" placeholder="'+label+'"></label><p role="status" hidden>نتیجه‌ای پیدا نشد. عبارت دیگری را جست‌وجو کنید.</p>'
+}
+
+function player(lecture) {
+  const url = esc(lecture.audioUrl)
+  return '<audio controls preload="none" aria-label="پخش صوتی: '+esc(lecture.title)+'" src="'+url+'"></audio>'
+}
+function fileLink(lecture) {
+  return '<a class="action" href="'+esc(lecture.audioUrl)+'">'+icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4')+'فایل صوتی</a>'
+}
+
+const behavior = `<script>
+const input = document.querySelector('.search input')
+if (input) {
+  const normalize = s => s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\\s\\u200c\\u064b-\\u065f]/g,'')
+  const rows = [...document.querySelectorAll('.item')]
+  input.parentElement.hidden = false
+  function filter() {
+    const term = normalize(input.value)
+    for (const row of rows) row.hidden = !normalize(row.querySelector('h2').textContent).includes(term)
+    document.querySelector('[role=status]').hidden = rows.some(row=>!row.hidden)
+  }
+  input.addEventListener('input', filter)
+  window.addEventListener('pageshow', filter)
+}
+document.addEventListener('play', event => {
+  for (const audio of document.querySelectorAll('audio')) if(audio !== event.target) audio.pause()
+}, true)
+</script>`
 
 function breadcrumb(items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -118,7 +147,7 @@ function documentPage(data) {
     '<header><div class="wrap"><a class="brand" href="/"><img src="/icons/logo.png" alt="" width="32" height="32"><span>اذکار نور</span></a>' +
     '<nav aria-label="منوی اصلی"><a href="/adhkar">اذکار و ادعیه</a><a href="/blog">مقالات</a><a href="/lectures" aria-current="page">سخنرانی‌ها</a><a href="/app">اپلیکیشن</a></nav></div></header>' +
     '<main><div class="wrap">' + data.body + '</div></main><footer><div class="wrap"><span>© اذکار نور</span>' +
-    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer></body></html>'
+    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer>' + behavior + '</body></html>'
 }
 
 function writePage(route, html) {
@@ -146,14 +175,8 @@ async function main() {
     const lectures = scholar.lectures
     const route = routeForScholar(scholar)
     routes.push({ route, priority: '0.7' })
-    const countLabel = lectures.length ? lectures.length + ' سخنرانی منتشرشده' : 'هنوز سخنرانی منتشرشده‌ای ندارد'
-    const initial = esc(scholar.name.replace(/^شیخ\s+/, '').trim().slice(0, 1) || scholar.name.slice(0, 1))
-    const photo = photoForScholar(scholar)
-    const cover = '<div class="scholar-cover" aria-hidden="true" style="--hue:' + Number(scholar.hue) + '"><span>' + initial + '</span>' +
-      (photo ? '<img src="' + esc(photo) + '" alt="' + esc(scholar.name) + '" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</div>'
-    return '<article class="item scholar-card" style="--hue:' + Number(scholar.hue) + '">' + cover + '<div class="scholar-info"><h2><a href="' + route + '">' + esc(scholar.name) + '</a></h2>' +
-      (scholar.tagline ? '<p>' + esc(scholar.tagline) + '</p>' : '') +
-      '<p>' + esc(scholar.bio || '') + '</p><p class="meta">' + countLabel + '</p></div></article>'
+    return '<article class="item scholar">'+portrait(scholar)+'<div><h2><a href="'+route+'">'+esc(scholar.name)+'</a></h2>'+
+      '<p>'+esc(scholar.tagline)+'</p><span class="count">'+fa(lectures.length)+' سخنرانی</span></div>'+arrow+'</article>'
   }).join('\n')
   const archiveSchema = [breadcrumb([['خانه', SITE + '/'], ['سخنرانی‌ها', archiveUrl]]),
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'آرشیو سخنرانی‌های استادان', url: archiveUrl,
@@ -166,7 +189,8 @@ async function main() {
     description: 'فهرست سخنرانی‌های صوتی استادان در اذکار نور؛ ' + scholars.length + ' استاد و ' + lectureCount + ' فایل صوتی منتشرشده با توضیحات فارسی و پخش مستقیم.',
     url: archiveUrl, schema: archiveSchema,
     body: '<nav class="crumbs" aria-label="مسیر صفحه"><a href="/">خانه</a> › سخنرانی‌ها</nav>' +
-      '<h1>آرشیو سخنرانی‌های استادان</h1><section aria-label="استادان">' + scholarCards + '</section>'
+      '<div class="hero"><div><h1>آرشیو سخنرانی‌ها</h1><p>'+fa(scholars.length)+' استاد، '+fa(lectureCount)+' سخنرانی صوتی</p></div>'+wave+'</div>'+
+      search('جست‌وجوی نام استاد')+'<section class="grid" aria-label="استادان">' + scholarCards + '</section>'
   }))
 
   for (const scholar of scholars) {
@@ -176,10 +200,9 @@ async function main() {
     const cards = lectures.map(lecture => {
       const route = routeForLecture(scholar, lecture)
       routes.push({ route, priority: '0.6' })
-      return '<article class="item"><h2><a href="' + route + '">' + esc(lecture.title) + '</a></h2><p>' +
-        esc(lecture.description) + '</p><audio controls preload="none" aria-label="پخش صوتی: ' + esc(lecture.title) + '">' +
-        '<source src="' + esc(lecture.audioUrl) + '" type="audio/mpeg">مرورگر شما از پخش صوتی پشتیبانی نمی‌کند.</audio>' +
-        '<p class="meta"><a href="' + route + '">صفحه سخنرانی</a> · <a href="' + esc(lecture.audioUrl) + '">دریافت فایل صوتی از سرور اذکار نور</a></p></article>'
+      return '<article class="item track"><h2><a href="'+route+'">'+esc(lecture.title)+arrow+'</a></h2>'+
+        player(lecture)+'<div class="actions"><a class="action" href="'+route+'">مشاهدهٔ سخنرانی</a>'+fileLink(lecture)+'</div>'+
+        '<details><summary>دربارهٔ سخنرانی</summary><p>'+esc(lecture.description)+'</p></details></article>'
     }).join('\n')
     const profile = scholar.bio ? '<p class="lead">' + esc(scholar.bio) + '</p>' : ''
     const empty = '<p class="lead">در کاتالوگ عمومی فعلی، سخنرانی منتشرشده‌ای برای این استاد ثبت نشده است.</p>'
@@ -191,8 +214,8 @@ async function main() {
         { '@context': 'https://schema.org', '@type': 'ProfilePage', name: scholar.name, url: scholarUrl,
           inLanguage: 'fa', mainEntity: { '@type': 'Person', name: scholar.name, ...(scholar.bio ? { description: scholar.bio } : {}) } }],
       body: '<nav class="crumbs" aria-label="مسیر صفحه"><a href="/">خانه</a> › <a href="/lectures">سخنرانی‌ها</a> › ' + esc(scholar.name) + '</nav>' +
-        '<h1>سخنرانی‌های ' + esc(scholar.name) + '</h1>' + profile +
-        (lectures.length ? '<section aria-label="سخنرانی‌ها">' + cards + '</section>' : empty)
+        '<div class="hero">'+portrait(scholar)+'<div><h1>'+esc(scholar.name)+'</h1><p>'+fa(lectures.length)+' سخنرانی صوتی</p></div>'+wave+'</div>'+profile+
+        (lectures.length ? search('جست‌وجو در عنوان سخنرانی‌ها')+'<section class="tracks" aria-label="سخنرانی‌ها">' + cards + '</section>' : empty)
     }))
 
     for (const lecture of lectures) {
@@ -206,13 +229,10 @@ async function main() {
         { '@context': 'https://schema.org', '@type': 'WebPage', name: lecture.title, description, url, inLanguage: 'fa',
           mainEntity: { '@id': url + '#audio' } }, audioSchema]
       const body = '<nav class="crumbs" aria-label="مسیر صفحه"><a href="/">خانه</a> › <a href="/lectures">سخنرانی‌ها</a> › ' +
-        '<a href="' + scholarRoute + '">' + esc(scholar.name) + '</a> › ' + esc(lecture.title) + '</nav><article><h1>' +
-        esc(lecture.title) + '</h1><p class="meta">سخنران: <a href="' + scholarRoute + '">' + esc(scholar.name) +
-        '</a></p><h2>درباره این سخنرانی</h2><p>' + esc(description) + '</p><h2>پخش فایل صوتی</h2>' +
-        '<audio controls preload="none" aria-label="پخش صوتی: ' + esc(lecture.title) + '"><source src="' +
-        esc(lecture.audioUrl) + '" type="audio/mpeg">مرورگر شما از پخش صوتی پشتیبانی نمی‌کند.</audio>' +
-        '<p class="meta"><a href="' + esc(lecture.audioUrl) + '">دریافت فایل صوتی از سرور اذکار نور</a></p>' +
-        '<p><a href="' + scholarRoute + '">بازگشت به سخنرانی‌های ' + esc(scholar.name) + '</a></p></article>'
+        '<a href="' + scholarRoute + '">' + esc(scholar.name) + '</a></nav><article class="detail">'+
+        '<div class="hero"><div><h1>'+esc(lecture.title)+'</h1><a class="speaker" href="'+scholarRoute+'">'+portrait(scholar)+esc(scholar.name)+arrow+'</a></div>'+wave+'</div>'+
+        '<div class="panel">'+player(lecture)+'<div class="actions">'+fileLink(lecture)+'<a class="action" href="'+scholarRoute+'">همهٔ سخنرانی‌های استاد'+arrow+'</a></div></div>'+
+        '<h2>دربارهٔ سخنرانی</h2><p>'+esc(description)+'</p></article>'
       writePage(route.slice(1), documentPage({ title: lecture.title + '؛ سخنرانی ' + scholar.name + ' | اذکار نور',
         description, url, schema, body }))
     }
