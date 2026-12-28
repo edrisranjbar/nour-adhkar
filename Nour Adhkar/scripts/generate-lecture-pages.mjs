@@ -80,8 +80,9 @@ function validateCatalog(scholars) {
 
 const CSS = fs.readFileSync(new URL('./lectures.css', import.meta.url), 'utf8')
 const fa = n => n.toLocaleString('fa-IR')
-const icon = d => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
-const arrow = icon('M14 6l-6 6 6 6')
+const icon = name => fs.readFileSync(new URL('./lecture-icons/'+name+'.svg', import.meta.url), 'utf8')
+  .replace('<svg', '<svg aria-hidden="true"')
+const arrow = icon('chevron-left')
 const wave = '<svg class="wave" aria-hidden="true" viewBox="0 0 320 110">' +
   Array.from({length:64}, (_,i)=>{
     const h = 2 + Math.sin(i*Math.PI/64)**2 * (12+36*Math.cos(i*.19)**2) * (.65+.35*Math.sin(i*1.7))
@@ -95,7 +96,7 @@ function portrait(scholar) {
 }
 
 function search(label) {
-  return '<label class="search" hidden>'+icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')+
+  return '<label class="search" hidden>'+icon('search')+
     '<input type="search" aria-label="'+label+'" placeholder="'+label+'"></label><p role="status" hidden>نتیجه‌ای پیدا نشد. عبارت دیگری را جست‌وجو کنید.</p>'
 }
 
@@ -104,10 +105,24 @@ function player(lecture) {
   return '<audio controls preload="none" aria-label="پخش صوتی: '+esc(lecture.title)+'" src="'+url+'"></audio>'
 }
 function fileLink(lecture) {
-  return '<a class="action" href="'+esc(lecture.audioUrl)+'">'+icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4')+'فایل صوتی</a>'
+  return '<a class="action" href="'+esc(lecture.audioUrl)+'">'+icon('audio-lines')+'فایل صوتی</a>'
 }
 
+const controls = `<template id="controls">
+<div class="player" dir="ltr" role="group">
+  <input type="range" min="0" max="0" step="1" value="0" disabled aria-label="موقعیت پخش">
+  <div class="times"><span>۰۰:۰۰</span><span>–:–</span></div>
+  <div class="buttons">
+    <select aria-label="سرعت پخش">${[0.5,0.75,1,1.25,1.5,1.75,2].map(n=>`<option value="${n}" ${n===1?'selected':''}>${fa(n)}×</option>`).join('')}</select>
+    <button disabled data-skip="-10" aria-label="۱۰ ثانیه عقب">${icon('rotate-ccw')}<span>۱۰</span></button>
+    <button class="play" aria-label="پخش">${icon('play')}${icon('pause')}${icon('loader-circle')}</button>
+    <button disabled data-skip="10" aria-label="۱۰ ثانیه جلو">${icon('rotate-cw')}<span>۱۰</span></button>
+  </div>
+  <p role="alert" dir="rtl" hidden>پخش صوت ممکن نشد. دوباره تلاش کنید.</p>
+</div></template>`
 const behavior = `<script>
+${fs.readFileSync(new URL('./lecture-controls.js', import.meta.url), 'utf8')}
+
 const input = document.querySelector('.search input')
 if (input) {
   const normalize = s => s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\\s\\u200c\\u064b-\\u065f]/g,'')
@@ -115,7 +130,10 @@ if (input) {
   input.parentElement.hidden = false
   function filter() {
     const term = normalize(input.value)
-    for (const row of rows) row.hidden = !normalize(row.querySelector('h2').textContent).includes(term)
+    for (const row of rows) {
+      row.hidden = !normalize(row.querySelector('h2').textContent).includes(term)
+      if (row.hidden) row.querySelector('audio')?.pause()
+    }
     document.querySelector('[role=status]').hidden = rows.some(row=>!row.hidden)
   }
   input.addEventListener('input', filter)
@@ -145,9 +163,10 @@ function documentPage(data) {
     '<meta name="twitter:description" content="' + esc(data.description) + '"><meta name="twitter:image" content="' + SITE + '/images/og-cover.jpg">\n' +
     '<style>' + CSS + '</style>\n' + schema + '\n</head>\n<body>' +
     '<header><div class="wrap"><a class="brand" href="/"><img src="/icons/logo.png" alt="" width="32" height="32"><span>اذکار نور</span></a>' +
-    '<nav aria-label="منوی اصلی"><a href="/adhkar">اذکار و ادعیه</a><a href="/blog">مقالات</a><a href="/lectures" aria-current="page">سخنرانی‌ها</a><a href="/app">اپلیکیشن</a></nav></div></header>' +
+    '<button class="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="منوی اصلی">'+icon('menu')+icon('x')+'</button>'+
+    '<nav id="navigation" aria-label="منوی اصلی"><a href="/adhkar">اذکار و ادعیه</a><a href="/blog">مقالات</a><a href="/lectures" aria-current="page">سخنرانی‌ها</a><a href="/app">اپلیکیشن</a></nav></div></header>' +
     '<main><div class="wrap">' + data.body + '</div></main><footer><div class="wrap"><span>© اذکار نور</span>' +
-    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer>' + behavior + '</body></html>'
+    '<a href="/about">درباره ما</a><a href="/privacy">حریم خصوصی</a></div></footer>' + (data.body.includes('<audio') ? controls : '') + behavior + '</body></html>'
 }
 
 function writePage(route, html) {
@@ -176,7 +195,7 @@ async function main() {
     const route = routeForScholar(scholar)
     routes.push({ route, priority: '0.7' })
     return '<article class="item scholar">'+portrait(scholar)+'<div><h2><a href="'+route+'">'+esc(scholar.name)+'</a></h2>'+
-      '<p>'+esc(scholar.tagline)+'</p><span class="count">'+fa(lectures.length)+' سخنرانی</span></div>'+arrow+'</article>'
+      '<p>'+esc(scholar.tagline)+'</p><span class="count">'+icon('headphones')+''+fa(lectures.length)+' سخنرانی</span></div>'+arrow+'</article>'
   }).join('\n')
   const archiveSchema = [breadcrumb([['خانه', SITE + '/'], ['سخنرانی‌ها', archiveUrl]]),
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'آرشیو سخنرانی‌های استادان', url: archiveUrl,
@@ -202,7 +221,7 @@ async function main() {
       routes.push({ route, priority: '0.6' })
       return '<article class="item track"><h2><a href="'+route+'">'+esc(lecture.title)+arrow+'</a></h2>'+
         player(lecture)+'<div class="actions"><a class="action" href="'+route+'">مشاهدهٔ سخنرانی</a>'+fileLink(lecture)+'</div>'+
-        '<details><summary>دربارهٔ سخنرانی</summary><p>'+esc(lecture.description)+'</p></details></article>'
+        '<details><summary>'+icon('chevron-down')+'دربارهٔ سخنرانی</summary><p>'+esc(lecture.description)+'</p></details></article>'
     }).join('\n')
     const profile = scholar.bio ? '<p class="lead">' + esc(scholar.bio) + '</p>' : ''
     const empty = '<p class="lead">در کاتالوگ عمومی فعلی، سخنرانی منتشرشده‌ای برای این استاد ثبت نشده است.</p>'
