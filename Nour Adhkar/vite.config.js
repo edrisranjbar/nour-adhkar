@@ -9,7 +9,10 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         // Static SEO pages are real files, not SPA routes: never fall back to index.html for them.
         // Their Arabic and Kurdish versions live under /ar and /ckb.
         navigateFallbackDenylist: [/^\/adhkar/, /^\/blog/, /^\/lectures(?:[\/?]|$)/, /^\/ar(\/|$)/, /^\/ckb(\/|$)/, /^\/app$/, /^\/about$/, /^\/privacy$/, /^\/updates\/?$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/[0-9a-f]{32}\.txt$/]

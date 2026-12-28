@@ -233,7 +233,7 @@ ${altLinks}
 <meta name="twitter:image" content="${OG_IMAGE}">
 <style>${CSS}</style>
 ${ld}
-</head>
+<script defer src="/worker-update.js?v=1"></script></head>
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/" data-lang="${lang}"><img src="/icons/logo.png" alt="" width="32" height="32"><span>${esc(t.siteName)}</span></a>

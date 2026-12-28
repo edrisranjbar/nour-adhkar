@@ -8,7 +8,7 @@ import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
 import metaPlugin from './plugins/meta'
 import axios from 'axios';
-import { registerSW } from 'virtual:pwa-register'
+
 import { useSettingsStore } from './stores/settings'
 
 // Set axios base URL
@@ -107,16 +107,3 @@ axios.interceptors.response.use(
 
 // Hydration needs the route component resolved first, so mount once the router is ready.
 router.isReady().then(() => app.mount('#app'))
-
-// Register PWA Service Worker (shows Persian messages)
-const updateSW = registerSW({
-    immediate: true,
-    onNeedRefresh() {
-        if (confirm('نسخه جدیدی از برنامه آماده است. آیا می‌خواهید به‌روزرسانی شود؟')) {
-            updateSW()
-        }
-    },
-    onOfflineReady() {
-        console.log('برنامه برای استفاده آفلاین آماده است.')
-    }
-})
