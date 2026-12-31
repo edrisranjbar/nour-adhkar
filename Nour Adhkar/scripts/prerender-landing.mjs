@@ -8,7 +8,8 @@
 import { build } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
+import { englishHome } from '../src/english-home.js'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -69,5 +70,29 @@ const loader =
   `addEventListener("load",function(){setTimeout(go,0)},{once:true})})()</script>`
 
 writeFileSync(indexPath, next.replace(entry, loader).replace('</head>', `    ${preloads}\n</head>`))
+// Keep the same bundled assets and render English before hydration.
+const url = 'https://adhkar.ir/en'
+const { title, description, locale } = englishHome
+const fields = {
+  description, author: 'Edris Ranjbar', 'og:locale': locale, 'og:site_name': 'Nour Adhkar',
+  'og:image:alt': 'Nour Adhkar for Android', 'og:title': title, 'og:description': description,
+  'twitter:title': title, 'twitter:description': description, 'og:url': url, 'twitter:url': url
+}
+const schema = {
+  '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: 'Nour Adhkar', url: 'https://adhkar.ir/' }
+}
+const head = index.slice(0, start)
+  .replace('<html lang="fa">', '<html lang="en" dir="ltr">')
+  .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
+  .replace(/<meta (name|property)="([^"]+)" content="[^"]*"/g, (tag, attr, key) =>
+    fields[key] ? `<meta ${attr}="${key}" content="${fields[key]}"` : tag)
+  .replace(/<link rel="canonical" href="[^"]+"/, `<link rel="canonical" href="${url}"`)
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+  .replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`)
+const english = head + `<div id="app" data-ssr="landing">${await render('en')}</div>` + index.slice(closing + 6)
+mkdirSync(path.join(root, 'dist/en'), { recursive: true })
+writeFileSync(path.join(root, 'dist/en/index.html'), english)
+
 rmSync(outDir, { recursive: true, force: true })
 console.log(`Landing page prerendered into dist/index.html (${Math.round(html.length / 1024)} KB of HTML)`)

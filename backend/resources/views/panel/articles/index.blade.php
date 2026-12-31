@@ -16,7 +16,7 @@
             <tr>
                 <td>
                     <strong>{{ $item->title }}</strong>
-                    <span class="badge">{{ ['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی'][($item->locale ?? 'fa')] ?? 'فارسی' }}</span>
+                    <span class="badge">{{ ['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی', 'en' => 'English'][($item->locale ?? 'fa')] ?? 'فارسی' }}</span>
                     <div class="muted msg">{{ \Illuminate\Support\Str::limit($item->excerpt ?: strip_tags($item->content), 140) }}</div>
                 </td>
                 <td>

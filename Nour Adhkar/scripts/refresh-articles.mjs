@@ -7,7 +7,7 @@ import { renderBlogPages } from './generate-content-pages.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SITE = 'https://adhkar.ir'
-const BLOG_PATH = /^\/(?:ar\/|ckb\/)?blog(?:\/[\p{L}\p{N}_-]+)?$/u
+const BLOG_PATH = /^\/(?:ar\/|ckb\/|en\/)?blog(?:\/[\p{L}\p{N}_-]+)?$/u
 const SLUG = /^[\p{L}\p{N}_-]+$/u
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 

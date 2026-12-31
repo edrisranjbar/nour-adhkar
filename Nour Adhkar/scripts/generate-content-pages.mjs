@@ -155,6 +155,7 @@ const CSS = `
 :root{--bg:#f7faf3;--fg:#1d2a1f;--mut:#58665a;--pri:#2f6b3a;--card:#fff;--line:#dfe8da}
 @media (prefers-color-scheme:dark){:root{--bg:#141c16;--fg:#e8efe6;--mut:#9fb0a2;--pri:#7cc58a;--card:#1c261e;--line:#2b392e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.9 "Vazirmatn FD",Vazirmatn,Tahoma,system-ui,sans-serif}
+html[lang="en"] body{font-family:system-ui,sans-serif}
 a{color:var(--pri);text-decoration:none!important;text-decoration-line:none!important}a:hover{opacity:.8;text-decoration:none!important}a:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:4px}.wrap{max-width:46rem;margin:0 auto;padding:0 1rem}
 header.top{border-bottom:1px solid var(--line);background:var(--card)}
 header.top .wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.6rem 1rem}
@@ -181,22 +182,22 @@ footer.foot .wrap{display:flex;gap:1rem;flex-wrap:wrap}footer.foot a{color:var(-
 
 // Path of a page in a language: Persian at the root, Arabic under /ar, Kurdish under /ckb.
 // The home page is the landing page for every language (it switches language itself).
-const lp = (lang, p) => (lang === 'fa' || p === '/' ? p : `/${lang}${p}`)
+const lp = (lang, p) => (lang === 'en' && p === '/' ? '/en' : lang === 'fa' || p === '/' ? p : `/${lang}${p}`)
 const allLangs = p => Object.fromEntries(LANGS.map(l => [l, lp(l, p)]))
 
 function layout({ lang = 'fa', title, description, path: urlPath, alts = { fa: urlPath }, missing = '/adhkar', body, schema = [], ogType = 'website', noindex = false }) {
   const t = T[lang]
   const url = SITE + urlPath
   const ld = schema.map(s => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`).join('\n')
-  const altLinks = Object.keys(alts).length > 1
+  const altLinks = Object.keys(alts).length > 1 || alts.en
     ? Object.entries(alts).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE + p}">`).join('\n') +
       (alts.fa ? `\n<link rel="alternate" hreflang="x-default" href="${SITE + alts.fa}">` : '')
     : ''
-  const names = { fa: 'فا', ar: 'ع', ckb: 'کو' }
-  const titles = { fa: 'فارسی', ar: 'العربية', ckb: 'کوردی' }
+  const names = { fa: 'فا', ar: 'ع', ckb: 'کو', en: 'EN' }
+  const titles = { fa: 'فارسی', ar: 'العربية', ckb: 'کوردی', en: 'English' }
   // Use a nearest-language fallback only when a page's alternates were not supplied.
   // Article pages supply only real translations, so language navigation stays truthful.
-  const fallback = { fa: '/', ar: lp('ar', missing), ckb: lp('ckb', missing) }
+  const fallback = { fa: '/', ar: lp('ar', missing), ckb: lp('ckb', missing), en: lp('en', missing) }
   const switcher = LANGS.map(l => {
     const isArticlePage = urlPath.includes('/blog/') && !urlPath.endsWith('/blog')
     const href = alts[l] || (isArticlePage ? lp(l, '/blog') : fallback[l])
@@ -205,7 +206,7 @@ function layout({ lang = 'fa', title, description, path: urlPath, alts = { fa: u
       : `<a href="${href}" lang="${l}" hreflang="${l}" title="${titles[l]}" data-lang="${l}">${names[l]}</a>`
   }).join('')
   return `<!DOCTYPE html>
-<html lang="${lang}" dir="rtl">
+<html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -236,7 +237,7 @@ ${ld}
 <script defer src="/worker-update.js?v=1"></script></head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/" data-lang="${lang}"><img src="/icons/logo.png" alt="" width="32" height="32"><span>${esc(t.siteName)}</span></a>
+<a class="brand" href="${lp(lang, '/')}" data-lang="${lang}"><img src="/icons/logo.png" alt="" width="32" height="32"><span>${esc(t.siteName)}</span></a>
 <nav class="main" aria-label="${esc(t.mainNav)}"><a href="${lp(lang, '/adhkar')}">${esc(t.adhkar)}</a><a href="${lp(lang, '/blog')}">${esc(t.blog)}</a>${lang === 'fa' ? '<a href="/lectures">سخنرانی‌ها</a>' : ''}<a href="${lp(lang, '/app')}">${esc(t.app)}</a></nav>
 <nav class="langs" aria-label="${esc(t.langLabel)}">${switcher}</nav>
 </div></header>
@@ -244,7 +245,7 @@ ${ld}
 ${body}
 </div></main>
 <footer class="foot"><div class="wrap">
-<span>© ${esc(t.siteName)}</span><a href="${lp(lang, '/about')}">${esc(t.about)}</a><a href="/privacy">${esc(t.privacy)}</a><a href="${GITHUB}" rel="noopener">GitHub</a>
+<span>© ${esc(t.siteName)}</span><a href="${lp(lang, '/about')}">${esc(t.about)}</a><a href="/privacy" hreflang="fa">${esc(t.privacy)}${lang === 'en' ? ' (Persian)' : ''}</a><a href="${GITHUB}" rel="noopener">GitHub</a>
 </div></footer>
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)try{localStorage.setItem("nour-lang",a.getAttribute("data-lang"))}catch(_){}})</script>
 </body>
@@ -326,7 +327,7 @@ function writePage(urlPath, html, meta = {}) {
 // Persian pages show each dhikr's title and Persian meaning. Arabic and Kurdish pages show the
 // Arabic text only (as the app does): there are no sourced meanings in those languages, and a
 // title in Persian spelling is left out.
-const dhikrTitle = (item, lang) => (lang === 'fa' && reviewedDhikr(item)?.title)
+const dhikrTitle = (item, lang) => lang === 'en' ? '' : (lang === 'fa' && reviewedDhikr(item)?.title)
   || (item.title && (lang === 'fa' || !isPersianSpelling(item.title)) ? item.title : '')
   || clip(String(item.arabic_text || '').replace(/\s+/g, ' ').trim(), 64)
 
@@ -342,7 +343,7 @@ function adhkarItems(list, lang = 'fa', collectionSlug = '', idPrefix = 'dhikr')
     const source = review?.references?.length ? `<p class="meta source">${esc(t.sourceLabel)} ${review.references.map(r => `<a href="${esc(r.url)}" rel="noopener noreferrer">${esc(lang === 'fa' ? r.label : r.nativeLabel)}</a>`).join(' · ')}</p>` : ''
     return `<article class="item" id="${idPrefix}-${i + 1}">
 ${title}
-${a.prefix ? `<p class="meta" lang="ar">${esc(a.prefix)}</p>` : ''}
+${a.prefix ? `<p class="meta" lang="ar" dir="rtl">${esc(a.prefix)}</p>` : ''}
 <p class="ar" lang="ar" dir="rtl">${esc(a.arabic_text)}</p>
 ${lang === 'fa' && (review?.translation || a.translation) ? `<p>${esc(review?.translation || a.translation)}</p>` : ''}
 ${count}
@@ -358,7 +359,7 @@ function buildCollectionPage(base, col, siblings, lang) {
   const list = col.adhkar || []
   const updated = [maxDate(list) || col.updated_at, ...list.map(a => reviewedDhikr(a)?.reviewedOn)].filter(Boolean).sort().pop()
   const desc = clip(lang === 'fa' ? t.collectionDesc(def.name, toFa(list.length)) : t.collectionDesc(def.name, num(lang, list.length)), 155)
-  const trail = [[t.home, '/'], [t.adhkar, lp(lang, '/adhkar')], [def.name, p]]
+  const trail = [[t.home, lp(lang, '/')], [t.adhkar, lp(lang, '/adhkar')], [def.name, p]]
   const others = siblings.filter(s => s.path !== base.path).map(s => collectionText(s, lang))
   const dailyCollection = base.slug === 'morning' || base.slug === 'night'
   const itemLabel = (a, i) => dhikrTitle(a, lang) || `${t.dhikrLabel} ${num(lang, i + 1)}`
@@ -409,7 +410,7 @@ ${ctaBlock(lang, 'اذکار نور رایگان است و برای اندروی
 function buildHub(defs, collections, lang) {
   const t = T[lang]
   const p = lp(lang, '/adhkar')
-  const trail = [[t.home, '/'], [t.adhkar, p]]
+  const trail = [[t.home, lp(lang, '/')], [t.adhkar, p]]
   const count = d => { const c = collections.find(x => x.slug === d.slug); return c ? (c.adhkar || []).length : 0 }
   const overview = t.overviewCard ? `\n<a href="/adhkar/sobh-o-sham-ahl-sunnat"><strong>${esc(t.overviewCard[0])}</strong><span>${esc(t.overviewCard[1])}</span></a>` : ''
   const body = `${crumbsHtml(lang, trail)}
@@ -428,7 +429,7 @@ ${ctaBlock(lang)}`
 function buildAppPage(lang) {
   const t = T[lang]
   const p = lp(lang, '/app')
-  const trail = [[t.home, '/'], [t.app, p]]
+  const trail = [[t.home, lp(lang, '/')], [t.app, p]]
   const morning = collectionText(COLLECTION_PAGES[0], lang)
   const night = collectionText(COLLECTION_PAGES[1], lang)
   const body = `${crumbsHtml(lang, trail)}
@@ -447,7 +448,7 @@ ${t.appFeatures.map(([k, v]) => `<li><strong>${esc(k)}</strong> ${esc(v)}</li>`)
     crumbs(trail),
     {
       '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.siteName, alternateName: 'Nour Adhkar', url: SITE + p, image: OG_IMAGE,
-      description: t.appDesc, applicationCategory: 'LifestyleApplication', operatingSystem: 'Android', inLanguage: ['fa', 'ar', 'ckb'], downloadUrl: BAZAAR,
+      description: t.appDesc, applicationCategory: 'LifestyleApplication', operatingSystem: 'Android', inLanguage: [...LANGS, 'fa-AF', 'ur'], downloadUrl: BAZAAR,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'IRR' }, author: { '@type': 'Person', name: 'ادریس رنجبر' }
     }
   ]
@@ -457,7 +458,7 @@ ${t.appFeatures.map(([k, v]) => `<li><strong>${esc(k)}</strong> ${esc(v)}</li>`)
 function buildAboutPage(lang) {
   const t = T[lang]
   const p = lp(lang, '/about')
-  const trail = [[t.home, '/'], [t.about, p]]
+  const trail = [[t.home, lp(lang, '/')], [t.about, p]]
   const body = `${crumbsHtml(lang, trail)}
 <h1>${esc(t.aboutH1)}</h1>
 <p class="lead">${esc(t.aboutLead)}</p>
@@ -487,15 +488,15 @@ ${content}`
   writePage(p, layout({ title, description: desc, path: p, body, schema }), { lastmod: '2026-09-28', priority: '0.3', changefreq: 'yearly' })
 }
 
-const VALID_POST_LOCALES = new Set(['fa', 'ar', 'ckb'])
+const VALID_POST_LOCALES = new Set(LANGS)
 
 // Older records did not have structured language fields. Read the editorial metadata
 // or a locale suffix where available; keep unmarked legacy content Persian by default.
 function normalizeArticle(post) {
   const body = String(post.content || '')
-  const localeNote = body.match(/(?:^|[\r\n])\s*locale\s*:\s*(fa|ar|ckb)\b/iu)?.[1]?.toLowerCase()
+  const localeNote = body.match(/(?:^|[\r\n])\s*locale\s*:\s*(fa|ar|ckb|en)\b/iu)?.[1]?.toLowerCase()
   const groupNote = body.match(/(?:^|[\r\n])\s*translation_group\s*:\s*([a-z0-9._-]+)/iu)?.[1]?.toLowerCase()
-  const slugMatch = String(post.slug).match(/^(.*)-(fa|ar|ckb)(?:-draft-\d{8})?$/i)
+  const slugMatch = String(post.slug).match(/^(.*)-(fa|ar|ckb|en)(?:-draft-\d{8})?$/i)
   const locale = VALID_POST_LOCALES.has(post.locale) ? post.locale : localeNote || slugMatch?.[2]?.toLowerCase() || 'fa'
   const group = groupNote || (slugMatch ? slugMatch[1].toLowerCase() : post.translation_group || post.slug)
   const editorialNote = /(?:^|\n)---\s*(?:article\s+metadata|seo\s+metadata)[\s\S]*$/i
@@ -533,11 +534,12 @@ function buildBlog(posts, lang, emit = writePage) {
   const { normalized, byGroup } = articleVariants(posts)
   const own = normalized.filter(p => p.locale === lang).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))
   const idx = lp(lang, '/blog')
-  const trailIdx = [[t.home, '/'], [t.blog, idx]]
+  const trailIdx = [[t.home, lp(lang, '/')], [t.blog, idx]]
   const card = p => `<article class="item"><h3><a href="${articleUrl(lang, p.slug)}">${esc(p.title)}</a></h3><p>${esc(clip(p.excerpt || p.meta_description || '', 200))}</p><p class="meta">${esc(fmtDate(lang, p.published_at))}</p></article>`
   const guide = own.find(p => p.slug === 'daily-adhkar-start')
   const idxBody = `${crumbsHtml(lang, trailIdx)}
-<h1>${esc(t.blog)}</h1>
+<h1>${lang === 'en' ? 'A guide to daily adhkar' : esc(t.blog)}</h1>
+${lang === 'en' ? '<nav class="reading-links"><a href="/en/adhkar/sobhgahi">Morning adhkar</a><a href="/en/adhkar/shamgahi">Evening adhkar</a></nav>' : ''}
 <p class="lead">${esc(t.blogLead)}</p>
 ${lang === 'fa' ? `<nav class="reading-links" aria-label="شروع مطالعه"><a href="/adhkar/sobhgahi">متن اذکار صبحگاهی</a><a href="/adhkar/shamgahi">متن اذکار شامگاهی</a>${guide ? `<a href="/blog/${esc(guide.slug)}">از کجا شروع کنیم؟</a>` : ''}</nav>` : ''}
 ${own.length ? own.map(card).join('\n') : `<p>${esc(t.blogEmpty)}</p>`}
@@ -552,7 +554,7 @@ ${ctaBlock(lang)}`
     const baseTitle = (post.meta_title && post.meta_title !== 'اذکار نور' ? post.meta_title : post.title).replace(/\s*\|\s*اذکار نور\s*$/, '')
     const title = clip(baseTitle, 58) + ` | ${t.siteName}`
     const desc = clip(post.meta_description || post.excerpt || post.title, 155)
-    const trail = [[t.home, '/'], [t.blog, idx], [post.title, p]]
+    const trail = [[t.home, lp(lang, '/')], [t.blog, idx], [post.title, p]]
     const more = own.filter(x => x.slug !== post.slug).slice(0, 3)
     const variants = byGroup.get(post.translation_group) || new Map()
     const alts = Object.fromEntries([...variants].map(([l, variant]) => [l, articleUrl(l, variant.slug)]))
@@ -606,6 +608,7 @@ const SOURCE_FILE_MAP = {
 
 function writeSitemap() {
   const fixed = [
+    { path: '/en', priority: '1.0', changefreq: 'monthly' },
     { path: '/', priority: '1.0', changefreq: 'monthly' },
     { path: '/updates', priority: '0.6', changefreq: 'weekly' }
   ]

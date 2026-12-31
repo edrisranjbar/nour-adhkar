@@ -15,9 +15,10 @@ export default {
       const meta = route.meta || {};
       this.$setMeta({
         title: meta.title,
+        locale: meta.locale,
         description: meta.description,
         noindex: !!meta.noindex,
-        url: route.path === '/' ? 'https://adhkar.ir/' : `https://adhkar.ir${route.path}`
+        url: route.name === 'english-home' ? 'https://adhkar.ir/en' : route.path === '/' ? 'https://adhkar.ir/' : `https://adhkar.ir${route.path}`
       });
     }
   },

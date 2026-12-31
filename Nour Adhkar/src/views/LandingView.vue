@@ -1,5 +1,5 @@
 <template>
-  <div class="landing" :data-theme="theme || null" :lang="lang" dir="rtl">
+  <div class="landing" :data-theme="theme || null" :lang="lang" :dir="lang === 'en' ? 'ltr' : 'rtl'">
     <a class="skip" href="#main">{{ t.skip }}</a>
 
     <div class="bar">
@@ -22,6 +22,7 @@
             <button type="button" :aria-pressed="lang === 'fa'" @click="setLang('fa')" lang="fa">فا</button>
             <button type="button" :aria-pressed="lang === 'ar'" @click="setLang('ar')" lang="ar">ع</button>
             <button type="button" :aria-pressed="lang === 'ckb'" @click="setLang('ckb')" lang="ckb">کو</button>
+            <a class="english-link" href="/en" lang="en" hreflang="en" :aria-current="lang === 'en' ? 'page' : null" @click="rememberEnglish">EN</a>
           </div>
           <a class="nav-donate" :href="donateUrl" target="_blank" rel="noopener noreferrer" @click="track('donate_click', 'nav')">{{ t.support }}</a>
           <button type="button" class="icon-btn" @click="toggleTheme" :aria-label="t.themeLabel">
@@ -114,7 +115,7 @@
 
         <!-- Verse -->
         <section class="wrap verse-row reveal">
-          <p class="verse" lang="ar">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
+          <p class="verse" lang="ar" dir="rtl">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
           <p class="verse-ref">{{ t.verseRef }}</p>
         </section>
 
@@ -226,8 +227,11 @@
       <nav :aria-label="t.footLabel">
         <a :href="link('/adhkar')">{{ t.navAdhkar }}</a>
         <a :href="link('/blog')">{{ t.navBlog }}</a>
-        <router-link to="/updates">{{ lang === 'ar' ? 'التحديثات' : lang === 'ckb' ? 'نوێکارییەکان' : 'تازه‌ها و به‌روزرسانی‌ها' }}</router-link>
-        <router-link to="/privacy">{{ t.navPrivacy }}</router-link>
+        <a v-if="lang === 'en'" href="/en/app">Android app</a>
+        <a v-if="lang === 'en'" href="/en/about">About</a>
+        <router-link v-else to="/updates">{{ lang === 'ar' ? 'التحديثات' : lang === 'ckb' ? 'نوێکارییەکان' : 'تازه‌ها و به‌روزرسانی‌ها' }}</router-link>
+        <a v-if="lang === 'en'" href="/privacy" hreflang="fa">Privacy policy (Persian)</a>
+        <router-link v-else to="/privacy">{{ t.navPrivacy }}</router-link>
         <a :href="donateUrl" target="_blank" rel="noopener noreferrer" @click="track('donate_click', 'foot')">{{ t.support }}</a>
         <a href="https://github.com/edrisranjbar/Nour-Adhkar-App" target="_blank" rel="noopener noreferrer" @click="track('github_click')">GitHub</a>
       </nav>
@@ -283,7 +287,7 @@ const T = {
       ['حالت روشن و تاریک', 'همراه با تنظیم اندازهٔ قلم.'],
       ['فارسی، عربی و کوردی', 'رابط کامل راست‌به‌چپ به هر سه زبان.']
     ],
-    stats: [['آفلاین', 'محتوا و محاسبات'], ['بدون تبلیغ', 'و بدون ردیاب'], ['۳ زبان', 'فارسی، عربی و کوردی'], ['متن‌باز', 'رایگان و غیرانتفاعی']],
+    stats: [['آفلاین', 'محتوا و محاسبات'], ['بدون تبلیغ', 'و بدون ردیاب'], ['۶ زبان', 'از جمله فارسی و انگلیسی'], ['متن‌باز', 'رایگان و غیرانتفاعی']],
     privTitle: 'اطلاعات شما روی گوشی خودتان می‌ماند',
     privSub: 'پیشرفت، تنظیمات، ذکرهای دلخواه و تاریخچه فقط روی دستگاه ذخیره می‌شوند.',
     priv: ['بدون تبلیغات و ابزار ردیابی', 'محتوای اصلی و محاسبهٔ اوقات بدون اینترنت', 'موقعیت فقط با اجازهٔ صریح شما', 'اینترنت فقط برای دریافت صوت و بررسی نسخهٔ جدید'],
@@ -324,7 +328,7 @@ const T = {
       ['الوضع الفاتح والداكن', 'مع التحكم بحجم الخط.'],
       ['الفارسية والعربية والكردية', 'واجهة كاملة من اليمين إلى اليسار بثلاث لغات.']
     ],
-    stats: [['دون اتصال', 'المحتوى والحسابات'], ['بلا إعلانات', 'وبلا متتبعات'], ['٣ لغات', 'الفارسية والعربية والكردية'], ['مفتوح المصدر', 'مجاني وغير ربحي']],
+    stats: [['دون اتصال', 'المحتوى والحسابات'], ['بلا إعلانات', 'وبلا متتبعات'], ['٦ لغات', 'منها العربية والإنجليزية'], ['مفتوح المصدر', 'مجاني وغير ربحي']],
     privTitle: 'بياناتك تبقى على هاتفك',
     privSub: 'التقدم والإعدادات والأذكار المخصصة والسجل محفوظة على الجهاز فقط.',
     priv: ['بلا إعلانات ولا أدوات تتبع', 'المحتوى الأساسي وحساب المواقيت دون إنترنت', 'الموقع بموافقتك الصريحة فقط', 'الإنترنت فقط لتحميل الصوت والتحقق من التحديثات'],
@@ -335,6 +339,46 @@ const T = {
     supportCta: 'ادعم أذكار نور',
     supportNote: 'كل مبلغ له قيمته، ودعاؤكم عون كبير.',
     footer: '© أذكار نور'
+  },
+  en: {
+    readingLabel: 'Read online', morningReading: 'Read morning adhkar', eveningReading: 'Read evening adhkar',
+    skip: 'Skip to content', navLabel: 'Main navigation', footLabel: 'Links', factsLabel: 'App details',
+    langLabel: 'Language', themeLabel: 'Switch between light and dark mode',
+    name: 'Nour Adhkar', nameA: 'Nour', nameB: 'Adhkar', navFeatures: 'Features', navPrivacy: 'Privacy',
+    navDownload: 'Download', navSupport: 'Support', navAdhkar: 'Adhkar and duas', navBlog: 'Articles',
+    videoLabel: 'Nour Adhkar introduction in Persian', play: 'Play video', pause: 'Pause video', unmute: 'Unmute', mute: 'Mute',
+    tagline: 'Morning and evening adhkar for every day',
+    lead: 'Read the Arabic text, listen to each dhikr and keep count as you go. Find duas from the Quran and Sunnah and check prayer times offline.',
+    ticker: ['Morning adhkar', 'Evening adhkar', 'Quranic duas', 'Duas from the Sunnah', 'Prayer times', 'Dhikr counter', 'Qibla compass', 'Quran', 'Daily checklist', 'Audio'],
+    download: 'Get it on Cafe Bazaar', downloadMyket: 'Get it on Myket',
+    verseRef: 'Surah Ar-Ra’d, verse 28',
+    featTitle: 'A daily routine of remembrance',
+    featSub: 'Choose what to read, see when to pray and pick up where you left off.',
+    feats: [
+      { key: 'adhkar', title: 'Morning and evening adhkar', text: 'Follow the Arabic text and count each repetition as you recite.', points: ['Audio by Mishary Rashid Alafasy', 'Save favorites', 'Read offline'] },
+      { key: 'prayer', title: 'Prayer times', text: 'See today’s timetable and how long you have until the next prayer.', points: ['Offline calculations', 'Choose your calculation method', 'Optional adhan alerts'] },
+      { key: 'checklist', title: 'Daily checklist', text: 'Mark each act of worship as you complete it.', points: ['Five daily prayers', 'Recommended acts of worship', 'Daily progress'] },
+      { key: 'tasbih', title: 'Dhikr counter', text: 'Choose a dhikr and count by touch or voice.', points: ['Add your own dhikr', 'Optional vibration', 'Save counts to your history'] }
+    ],
+    moreTitle: 'More in the app',
+    more: [
+      ['Quran', 'Read Arabic verses alongside their English translation.'],
+      ['Reminders', 'Choose the days and times for morning and evening reminders.'],
+      ['Qibla compass', 'Find the direction of prayer from your location.'],
+      ['Reading plan', 'Divide the remaining pages of the Quran into daily readings.'],
+      ['Light and dark modes', 'Adjust the theme and text size.'],
+      ['Language settings', 'Choose English, Persian, Dari, Arabic, Urdu or Sorani Kurdish.']
+    ],
+    stats: [['Offline', 'Reading and prayer times'], ['Ad-free', 'No ads'], ['6 languages', 'Including English'], ['Open source', 'Free to use']],
+    privTitle: 'Use the app without an account',
+    privSub: 'Keep your progress on your phone or sign in to sync it with the Nour Adhkar server.',
+    priv: ['No ads', 'Offline reading and prayer times', 'Location access only with permission', 'Download audio for later listening'],
+    finalTitle: 'Get Nour Adhkar', finalSub: 'Free for Android.', support: 'Support',
+    supportTitle: 'Help keep Nour Adhkar free',
+    supportText: 'Volunteers build and maintain Nour Adhkar. Your support helps cover the ongoing costs of keeping it available.',
+    supportPoints: ['Maintenance and bug fixes', 'Content and design improvements', 'Hosting and store fees'],
+    supportCta: 'Support Nour Adhkar', supportNote: 'Every contribution helps. We also appreciate your duas.',
+    footer: '© Nour Adhkar'
   },
   ckb: {
     readingLabel: 'خوێندنەوەی ئەزکار لە ماڵپەڕ', morningReading: 'دەقی ئەزکاری بەیانی', eveningReading: 'دەقی ئەزکاری ئێوارە',
@@ -365,7 +409,7 @@ const T = {
       ['دۆخی ڕووناک و تاریک', 'لەگەڵ ڕێکخستنی قەبارەی فۆنت.'],
       ['کوردی، فارسی و عەرەبی', 'ڕووکاری تەواو لە ڕاستەوە بۆ چەپ بە هەر سێ زمانەکە.']
     ],
-    stats: [['بێ ئینتەرنێت', 'ناوەڕۆک و ژمێردنەکان'], ['بێ ڕیکلام', 'و بێ بەدواداچوون'], ['۳ زمان', 'کوردی، فارسی و عەرەبی'], ['سەرچاوە کراوە', 'خۆڕایی و ناقازانجخواز']],
+    stats: [['بێ ئینتەرنێت', 'ناوەڕۆک و ژمێردنەکان'], ['بێ ڕیکلام', 'و بێ بەدواداچوون'], ['۶ زمان', 'لەوانە کوردی و ئینگلیزی'], ['سەرچاوە کراوە', 'خۆڕایی و ناقازانجخواز']],
     privTitle: 'زانیارییەکانت لەسەر مۆبایلەکەی خۆت دەمێننەوە',
     privSub: 'پێشکەوتن، ڕێکخستنەکان، زیکرە دڵخوازەکان و مێژوو تەنیا لەسەر ئامێرەکە پاشەکەوت دەکرێن.',
     priv: ['بێ ڕیکلام و بێ ئامرازی بەدواداچوون', 'ناوەڕۆکی سەرەکی و ژمێردنی کاتەکان بێ ئینتەرنێت', 'شوێن تەنیا بە ڕەزامەندیی ڕوونی تۆ', 'ئینتەرنێت تەنیا بۆ وەرگرتنی دەنگ و پشکنینی وەشانی نوێ'],
@@ -387,7 +431,7 @@ const store = {
 // A stored value that no longer exists in T must not crash the page.
 function initialLang(nav) {
   const saved = store.get('nour-lang')
-  if (saved && T[saved]) return saved
+  if (saved && saved !== 'en' && T[saved]) return saved
   if (nav.startsWith('ar')) return 'ar'
   if (nav.startsWith('ckb') || nav.startsWith('ku')) return 'ckb'
   return 'fa'
@@ -395,9 +439,10 @@ function initialLang(nav) {
 
 export default {
   name: 'LandingView',
+  props: { initialLanguage: { type: String, default: 'fa' } },
   data() {
     return {
-      lang: 'fa',
+      lang: this.initialLanguage,
       theme: '',
       motion: true,
       shots,
@@ -418,7 +463,7 @@ export default {
     t() { return T[this.lang] }
   },
   mounted() {
-    this.lang = initialLang(navigator.language || '')
+    if (this.initialLanguage !== 'en') this.lang = initialLang(navigator.language || '')
     this.theme = store.get('nour-theme') || ''
     this.motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // The content block is keyed by language: observe it after a language change re-renders it.
@@ -435,10 +480,17 @@ export default {
       return this.lang === 'fa' ? path : `/${this.lang}${path}`
     },
     num(n) {
+      if (this.lang === 'en') return String(n)
       const d = this.lang === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '۰۱۲۳۴۵۶۷۸۹'
       return String(n).replace(/\d/g, (c) => d[c])
     },
+    rememberEnglish() { store.set('nour-lang', 'en') },
     setLang(l) {
+      if (this.initialLanguage === 'en') {
+        store.set('nour-lang', l)
+        window.location.assign('/')
+        return
+      }
       if (l === this.lang) return
       this.lang = l
       store.set('nour-lang', l)
@@ -572,6 +624,14 @@ p { margin: 0; }
 .links a { text-decoration: none; color: var(--muted); font-size: 0.95rem; transition: color 0.2s; }
 .links a:hover { color: var(--ink); }
 .ctrl { display: flex; align-items: center; gap: 8px; }
+.landing[lang="en"] h1 { font-size: clamp(2rem, 12vw, 7rem); flex-wrap: wrap; }
+.landing[lang="en"] { direction: ltr; font-family: system-ui, sans-serif; }
+.seg .english-link { display: grid; place-items: center; min-width: 40px; border-radius: 7px; font-weight: 700; color: var(--muted); }
+.seg .english-link[aria-current] { background: var(--ink); color: var(--bg); }
+@media (max-width: 480px) {
+  .landing .seg button, .landing .seg .english-link { min-width: 32px; padding: 0; }
+  .landing[lang="en"] h1 { font-size: 11vw; }
+}
 .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); }
 .seg button, .icon-btn { font: inherit; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .seg button { min-width: 40px; height: 34px; border-radius: 7px; font-weight: 700; transition: background-color 0.2s, color 0.2s; }
@@ -580,11 +640,19 @@ p { margin: 0; }
 .icon-btn:hover { color: var(--ink); }
 .icon-btn:active svg { transform: rotate(-30deg); }
 .icon-btn svg { transition: transform 0.3s var(--ease); }
-@media (max-width: 760px) { .links { display: none; } .ctrl { margin-inline-start: auto; } }
+@media (max-width: 1050px) { .links { display: none; } .ctrl { margin-inline-start: auto; } }
 
 .nav-donate { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, transform 0.2s var(--ease); }
 .nav-donate:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 .nav-donate:active { transform: scale(0.97); }
+@media (max-width: 480px) {
+  .nav { gap: 6px; }
+  .nav .ctrl { gap: 5px; }
+  .nav .brand span { display: none; }
+}
+@media (max-width: 360px) {
+  .nav .nav-donate { display: none; }
+}
 @media (max-width: 420px) { .nav-donate { padding: 0 12px; font-size: 0.82rem; } .brand span { display: none; } }
 section[id] { scroll-margin-top: 80px; }
 html:has(.landing) { scroll-behavior: smooth; }

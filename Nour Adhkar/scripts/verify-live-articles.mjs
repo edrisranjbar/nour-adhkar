@@ -10,6 +10,7 @@ async function page(url, status = 200) {
   return response.text()
 }
 const locales = [
+  { code: 'en', prefix: '/en', label: 'English' },
   { code: 'fa', prefix: '', label: 'Persian' },
   { code: 'ar', prefix: '/ar', label: 'Arabic' },
   { code: 'ckb', prefix: '/ckb', label: 'Sorani Kurdish' },
