@@ -23,7 +23,7 @@
     @if (!empty($translations) && $translations->count())
         <div class="field"><span class="muted">نسخه‌های همین مقاله:</span>
             @foreach ($translations as $translation)
-                <span class="badge">{{ ['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی'][$translation->locale ?? 'fa'] ?? $translation->locale }}: {{ $translation->title }}</span>
+                <span class="badge">{{ ['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی', 'en' => 'English'][$translation->locale ?? 'fa'] ?? $translation->locale }}: {{ $translation->title }}</span>
             @endforeach
         </div>
     @endif
@@ -31,7 +31,7 @@
     <div class="field">
         <label for="locale">زبان مقاله</label>
         <select id="locale" name="locale" required>
-            @foreach (['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی (سورانی)'] as $code => $label)
+            @foreach (['fa' => 'فارسی', 'ar' => 'العربية', 'ckb' => 'کوردی (سورانی)', 'en' => 'English'] as $code => $label)
                 <option value="{{ $code }}" @selected(old('locale', $locale) === $code)>{{ $label }}</option>
             @endforeach
         </select>
@@ -39,7 +39,7 @@
 
     <div class="field">
         <label for="title">عنوان</label>
-        <input id="title" type="text" name="title" maxlength="200" required value="{{ old('title', $article->title ?? '') }}">
+        <input id="title" dir="auto" type="text" name="title" maxlength="200" required value="{{ old('title', $article->title ?? '') }}">
     </div>
     @unless ($article)
         <div class="field">
@@ -49,11 +49,11 @@
     @endunless
     <div class="field">
         <label for="excerpt">خلاصه (اختیاری؛ در فهرست مقالات نمایش داده می‌شود)</label>
-        <textarea id="excerpt" name="excerpt" maxlength="500" style="min-height:90px">{{ old('excerpt', $article->excerpt ?? '') }}</textarea>
+        <textarea id="excerpt" dir="auto" name="excerpt" maxlength="500" style="min-height:90px">{{ old('excerpt', $article->excerpt ?? '') }}</textarea>
     </div>
     <div class="field">
         <label for="content">متن مقاله (هر بند را با یک خط خالی جدا کنید)</label>
-        <textarea id="content" name="content" required style="min-height:420px;line-height:2">{{ old('content', $article->content ?? '') }}</textarea>
+        <textarea id="content" dir="auto" name="content" required style="min-height:420px;line-height:2">{{ old('content', $article->content ?? '') }}</textarea>
     </div>
     <div class="field">
         <label for="publish_at">زمان انتشار (اختیاری؛ زمان آینده یعنی انتشار زمان‌بندی‌شده)</label>

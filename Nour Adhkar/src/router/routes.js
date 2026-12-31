@@ -1,3 +1,4 @@
+import { englishHome } from '../english-home.js'
 import LandingView from '../views/LandingView.vue'
 const Login = () => import('../views/LoginView.vue');
 const NotFoundView = () => import('../views/NotFoundView.vue')
@@ -32,6 +33,9 @@ export const publicRoutes = [
       changefreq: 'weekly',
       priority: '0.6'
     }
+  },
+  {
+    path: '/en', name: 'english-home', component: LandingView, props: { initialLanguage: 'en' }, meta: englishHome
   },
   {
     path: '/',

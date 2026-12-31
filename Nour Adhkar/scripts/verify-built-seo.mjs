@@ -19,6 +19,20 @@ for (const url of locations) {
   assert.ok(doc.title.trim(),`${route}: title`)
   assert.ok(doc.querySelector('meta[name="description"]')?.content.trim(),`${route}: description`)
   assert.doesNotMatch(doc.querySelector('meta[name="robots"]')?.content || '',/noindex/i,`${route}: indexable`)
+  if (route === '/en' || route.startsWith('/en/')) {
+    assert.equal(doc.documentElement.lang, 'en')
+    assert.equal(doc.documentElement.dir, 'ltr')
+    assert.equal(doc.querySelector('meta[property="og:locale"]').content, 'en_US')
+    assert.equal(doc.querySelector('link[hreflang="en"]').href, url)
+    assert.equal(doc.querySelector('meta[property="og:url"]').content, url)
+    assert.doesNotMatch(doc.title, /[آ-ی]/)
+    for (const node of doc.querySelectorAll('p[lang="ar"]')) assert.equal(node.dir, 'rtl')
+    for (const alt of doc.querySelectorAll('link[hreflang]:not([hreflang="x-default"])')) {
+      const other = new URL(alt.href).pathname
+      const target = new JSDOM(await fs.readFile(path.join(dist,other,'index.html'),'utf8')).window.document
+      assert.equal(target.querySelector('link[hreflang="en"]')?.href, url, other + ' must link back to ' + route)
+    }
+  }
   for (const schema of doc.querySelectorAll('script[type="application/ld+json"]')) JSON.parse(schema.textContent)
   const ids = [...doc.querySelectorAll('[id]')].map(n => n.id)
   assert.equal(new Set(ids).size, ids.length, `${route}: fragment IDs must be unique`)
@@ -47,7 +61,7 @@ for (const route of ['app','adhkar/sobhgahi','adhkar/shamgahi']) {
     assert.match(doc.querySelector('main').textContent,/از دانش او جز آنچه بخواهد/)
   }
 }
-for (const language of ['ar','ckb']) {
+for (const language of ['ar','ckb','en']) {
   const doc = new JSDOM(await fs.readFile(path.join(dist,language,'adhkar/sobhgahi/index.html'),'utf8')).window.document
   assert.ok(doc.querySelector('.source a[href="https://quran.com/113"]'), `${language}: native source references`)
   assert.ok(doc.querySelector('.toc a[href="#dhikr-1"]'), `${language}: contents navigation`)
@@ -55,7 +69,7 @@ for (const language of ['ar','ckb']) {
 const collections = JSON.parse(await fs.readFile(new URL('../content-snapshot/collections.json', import.meta.url),'utf8'))
 for (const [slug, route] of [['morning','sobhgahi'], ['night','shamgahi']]) {
   const collection = collections.find(c => c.slug === slug)
-  for (const language of ['fa','ar','ckb']) {
+  for (const language of ['fa','ar','ckb','en']) {
     const prefix = language === 'fa' ? '' : `${language}/`
     const doc = new JSDOM(await fs.readFile(path.join(dist,prefix,`adhkar/${route}/index.html`),'utf8')).window.document
     collection.adhkar.forEach((item,index) => {
@@ -66,7 +80,7 @@ for (const [slug, route] of [['morning','sobhgahi'], ['night','shamgahi']]) {
         assert.match(card.querySelector('.source').textContent, language === 'fa' ? /ضعیف/ : /ضعيف/)
       }
       if ([5,13,14,16,23,27,28,29,30,31,42,47].includes(item.id) || (slug === 'morning' && item.id === 26)) {
-        assert.match(card.querySelector('.badge').textContent, language === 'fa' ? /شمارندهٔ ثبت‌شده/ : language === 'ar' ? /العدّاد المسجّل/ : /ژمێرەری تۆمارکراو/)
+        assert.match(card.querySelector('.badge').textContent, language === 'fa' ? /شمارندهٔ ثبت‌شده/ : language === 'ar' ? /العدّاد المسجّل/ : language === 'en' ? /Recorded count/ : /ژمێرەری تۆمارکراو/)
       }
     })
   }

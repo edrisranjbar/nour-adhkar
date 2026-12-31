@@ -118,6 +118,8 @@ input,textarea,select,button,radio,checkbox{
     font-family: var(--font-primary);
 }
 
+html[lang="en"] body { direction: ltr; }
+
 /* RTL Support */
 [dir="rtl"] {
     text-align: right;

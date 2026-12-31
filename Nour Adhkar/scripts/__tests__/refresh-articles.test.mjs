@@ -107,3 +107,18 @@ test('API pagination is complete; failure or malformed data never becomes an emp
   await assert.rejects(fetchPosts('http://fixture/api', async () => ({ ok: true, json: async () => ({ data: [] }) })), /Invalid/)
   await assert.rejects(fetchPosts('http://fixture/api', async () => { throw new Error('offline') }), /offline/)
 })
+
+test('English articles have an LTR page and reciprocal alternates only for published translations', async t => {
+  const f = await fixture(t)
+  const group = { translation_group: 'guide' }
+  await refreshArticles({ ...f, posts: [
+    post('guide-fa', { ...group, locale: 'fa' }),
+    post('guide-en', { ...group, locale: 'en', title: 'Reading guide', content: 'Start here.' })
+  ] })
+  const page = await read(f, 'en/blog/guide-en/index.html')
+  assert.match(page, /<html lang="en" dir="ltr">/)
+  assert.match(page, /hreflang="fa" href="https:\/\/adhkar\.ir\/blog\/guide-fa"/)
+  assert.match(await read(f, 'blog/guide-fa/index.html'), /hreflang="en" href="https:\/\/adhkar\.ir\/en\/blog\/guide-en"/)
+  assert.match(await read(f, 'sitemap.xml'), /https:\/\/adhkar\.ir\/en\/blog\/guide-en/)
+  assert.doesNotMatch(await read(f), /Reading guide/)
+})

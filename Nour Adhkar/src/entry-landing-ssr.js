@@ -13,9 +13,9 @@ const RouterLink = {
   }
 }
 
-export async function render() {
+export async function render(initialLanguage = 'fa') {
   // Same root element as App.vue, so hydration lines up.
-  const app = createSSRApp({ render: () => h('div', { class: 'app-container' }, [h(LandingView)]) })
+  const app = createSSRApp({ render: () => h('div', { class: 'app-container' }, [h(LandingView, { initialLanguage })]) })
   app.component('RouterLink', RouterLink)
   return renderToString(app)
 }

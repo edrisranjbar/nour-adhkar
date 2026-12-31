@@ -20,7 +20,7 @@ class AppArticlesController extends Controller
         // The app's article collection defaults to Persian and only includes translations
         // when a client explicitly requests that language.
         $locale = $request->query('locale', 'fa');
-        if (!in_array($locale, ['fa', 'ar', 'ckb'], true)) {
+        if (!in_array($locale, ['fa', 'ar', 'ckb', 'en'], true)) {
             return response()->json(['message' => 'Unsupported article language.'], 422);
         }
         $published->where(function ($query) use ($locale) {

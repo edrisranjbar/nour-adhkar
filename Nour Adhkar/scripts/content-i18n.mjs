@@ -1,16 +1,16 @@
-// Text for the static pages in the site's three languages. Persian is the original; Arabic and
+// Text for the static pages in the site's supported languages. Persian is the original; Arabic and
 // Kurdish (Sorani) follow the wording of the Android app's catalogs. Interface and page copy only:
 // religious text (adhkar meanings, articles) is never machine-translated. Adhkar show the Arabic
 // text in Arabic and Kurdish, as the app does, and articles appear only in languages they were
 // written in (see content-snapshot/posts-ar.json).
 
-export const LANGS = ['fa', 'ar', 'ckb']
+export const LANGS = ['fa', 'ar', 'ckb', 'en']
 
-export const LOCALE = { fa: 'fa_IR', ar: 'ar_AR', ckb: 'ckb_IQ' }
+export const LOCALE = { fa: 'fa_IR', ar: 'ar_AR', ckb: 'ckb_IQ', en: 'en_US' }
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
-export const num = (lang, n) => String(n).replace(/\d/g, d => (lang === 'ar' ? AR_DIGITS : FA_DIGITS)[d])
+export const num = (lang, n) => lang === 'en' ? String(n) : String(n).replace(/\d/g, d => (lang === 'ar' ? AR_DIGITS : FA_DIGITS)[d])
 
 // Arabic counted nouns: 2 dual, 3-10 plural, 11-99 singular accusative, 100+ singular.
 function arCount(n, { one, two, few, many, hundred }) {
@@ -32,6 +32,7 @@ const KU_MONTHS = {
 export function fmtDate(lang, iso) {
   if (!iso) return ''
   const d = new Date(iso)
+  if (lang === 'en') return d.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
   if (lang === 'ar') return d.toLocaleDateString('ar-u-ca-gregory-nu-arab', { year: 'numeric', month: 'long', day: 'numeric' })
   const fa = d.toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' })
   return lang === 'ckb' ? fa.replace(/[آ-ی]+/g, w => KU_MONTHS[w] || w) : fa
@@ -42,6 +43,56 @@ export function fmtDate(lang, iso) {
 export const isPersianSpelling = s => /[پچژگکی]/.test(s || '')
 
 export const T = {
+  en: {
+    sourceLabel: 'Source:', dhikrLabel: 'Dhikr', contents: 'On this page',
+    recordedCount: n => `Recorded count: ${n}`, dailyRepeat: n => `Daily repetitions: ${n}`,
+    audioLocation: 'To listen and count along, open this collection in the Android app.',
+    audioCta: 'Get the app for audio and a repetition counter',
+    otherTime: 'Switch between morning and evening', startReading: 'Getting started (Persian)',
+    sourceScope: 'Source links apply to the individual entries where they appear.',
+    siteName: 'Nour Adhkar', mainNav: 'Main navigation', crumbsLabel: 'Breadcrumbs', langLabel: 'Language',
+    home: 'Home', adhkar: 'Adhkar and duas', blog: 'Articles', app: 'Android app', about: 'About', privacy: 'Privacy',
+    bazaar: 'Cafe Bazaar', myket: 'Myket', cta: 'Download Nour Adhkar for Android',
+    repeat: n => `Repeat ${n} times`, dhikrCount: n => Number(n) === 1 ? '1 dhikr' : `${n} adhkar`,
+    updated: d => `Updated ${d}`, otherCollections: 'Explore other collections', viewText: 'Read in Arabic',
+    blogCardSub: 'Reading guides and reflections',
+    hubTitle: 'Daily Adhkar and Duas in Arabic | Nour Adhkar',
+    hubDesc: 'Browse morning, evening and bedtime adhkar, daily duas, Istikhara and Ramadan supplications in Arabic with repetition counts.',
+    hubH1: 'Daily adhkar and duas', hubLead: 'Choose a collection to read the Arabic text. Repetition counts appear beside the relevant entries.',
+    hubBlog: 'Visit the <a href="{blog}">reading guide</a> for help getting started.',
+    overviewCard: null,
+    collectionDesc: name => `Read ${name} in Arabic with Nour Adhkar. Browse each entry online or save the free Android app for offline reading and daily reminders.`,
+    appTitle: 'Download Nour Adhkar for Android | Free Offline Dhikr App',
+    appDesc: 'Download Nour Adhkar from Cafe Bazaar or Myket. Read the Quran, listen to adhkar, check prayer times offline and count dhikr on Android without ads.',
+    appH1: 'Download Nour Adhkar for Android',
+    appLead: 'Read your morning and evening adhkar offline. Listen to the recitation, count repetitions and set reminders for the days you choose.',
+    appCta: 'Choose an Android store', features: 'What you can do in the app',
+    appFeatures: [
+      ['Daily adhkar', 'Follow the Arabic text and listen to Mishary Rashid Alafasy.'],
+      ['Quran', 'Read Arabic verses with an English translation.'],
+      ['Prayer times', 'Calculate times offline for a saved location.'],
+      ['Qibla', 'Use your phone’s compass to find the direction of prayer.'],
+      ['Dhikr counter', 'Count by touch or voice and save your totals.'],
+      ['Checklist', 'Track your daily prayers and other acts of worship.']
+    ],
+    appPrivacy: 'Use the app without signing in. If you enable sync, progress is stored on the Nour Adhkar server.',
+    siteSections: 'Read online', textAndMeaning: 'Arabic text and repetition counts', readingVirtue: 'Explore the reading guide',
+    aboutTitle: 'About Nour Adhkar | A Free, Open-Source Android App',
+    aboutDesc: 'Meet the project behind Nour Adhkar, explore its open-source code and learn about the Arabic text, Quran translations and offline features.',
+    aboutH1: 'About Nour Adhkar', aboutLead: 'Nour Adhkar is a volunteer project for people who want to make daily remembrance part of their routine.',
+    aboutSections: [
+      ['Development', 'Edris Ranjbar maintains Nour Adhkar. You can review the code and suggest improvements on <a href="{github}">GitHub</a>.'],
+      ['Reading online', 'The website presents the original Arabic recitations with English navigation and repetition counts.'],
+      ['Quran text', 'The Android reader uses Quran text from Tanzil and an English translation by Rowwad Translation Center via QuranEnc.com.'],
+      ['Offline access', 'The core collections and prayer calculations work offline. Audio requires a connection for the first download.']
+    ],
+    blogTitle: 'A Guide to Reading Daily Adhkar | Nour Adhkar',
+    blogDesc: 'Find the morning and evening collections, follow the Arabic recitations and learn how to use the repetition counts and offline audio in Nour Adhkar.',
+    blogLead: 'Start with the collection for your time of day. Open the contents list to jump to an entry, then follow the Arabic text and the count shown beside it.',
+    blogEmpty: 'For audio, open the same collection in the Android app. Download the recording once to listen offline.',
+    published: d => `Published ${d}`, updatedOn: d => `Updated ${d}`, author: n => `By ${n}`,
+    moreArticles: 'More articles', adhkarLinksTitle: 'Read online', allAdhkar: 'All collections'
+  },
   fa: {
     sourceLabel: 'منبع:', dhikrLabel: 'ذکر', contents: 'فهرست اذکار این صفحه',
     recordedCount: n => `شمارندهٔ ثبت‌شده: ${num('fa', n)}`,
@@ -215,26 +266,32 @@ export const T = {
 // Per-language names for the adhkar collections (Persian page copy stays in the generator).
 export const COLLECTION_TEXT = {
   morning: {
+    en: { name: 'Morning adhkar', h1: 'Morning adhkar in Arabic', intro: 'Begin your day with the morning remembrances from the Sunnah. Follow each Arabic passage and its repetition count.' },
     ar: { name: 'أذكار الصباح', h1: 'أذكار الصباح بالنص العربي وعدد التكرار', intro: 'أذكار الصباح من السنة بالنص العربي مع عدد تكرار كل ذكر. وهي متاحة أيضًا في تطبيق أذكار نور مع التشغيل الصوتي والعدّاد والتذكير.' },
     ckb: { name: 'ئەزکاری بەیانی', h1: 'ئەزکاری بەیانی بە دەقی عەرەبی و ژمارەی دووبارەکردنەوە', intro: 'ئەزکاری بەیانیی سوننەت بە دەقی عەرەبی لەگەڵ ژمارەی دووبارەکردنەوەی هەر زیکرێک. لە بەرنامەی ئەزکاری نووریشدا لەگەڵ پەخشی دەنگی، ژمێرەر و بیرخەرەوە هەیە.' }
   },
   night: {
+    en: { name: 'Evening adhkar', h1: 'Evening adhkar in Arabic', intro: 'Read the evening remembrances from the Sunnah. Use the contents list to return to a particular dhikr.' },
     ar: { name: 'أذكار المساء', h1: 'أذكار المساء بالنص العربي وعدد التكرار', intro: 'أذكار المساء من السنة بالنص العربي مع عدد تكرار كل ذكر. وهي متاحة أيضًا في تطبيق أذكار نور مع التشغيل الصوتي والعدّاد والتذكير.' },
     ckb: { name: 'ئەزکاری ئێوارە', h1: 'ئەزکاری ئێوارە بە دەقی عەرەبی و ژمارەی دووبارەکردنەوە', intro: 'ئەزکاری ئێوارەی سوننەت بە دەقی عەرەبی لەگەڵ ژمارەی دووبارەکردنەوەی هەر زیکرێک. لە بەرنامەی ئەزکاری نووریشدا لەگەڵ پەخشی دەنگی، ژمێرەر و بیرخەرەوە هەیە.' }
   },
   'athkar-khoab': {
+    en: { name: 'Bedtime adhkar', h1: 'Bedtime adhkar in Arabic', intro: 'Read these supplications before sleep. The Arabic text is set right to left for recitation.' },
     ar: { name: 'أذكار النوم', h1: 'أذكار وأدعية النوم بالنص العربي', intro: 'أذكار وأدعية ما قبل النوم بالنص العربي مع عدد التكرار. وهي متاحة أيضًا في تطبيق أذكار نور.' },
     ckb: { name: 'ئەزکاری خەوتن', h1: 'ئەزکار و دوعاکانی پێش خەوتن بە دەقی عەرەبی', intro: 'ئەزکار و دوعاکانی پێش خەوتن بە دەقی عەرەبی لەگەڵ ژمارەی دووبارەکردنەوە. لە بەرنامەی ئەزکاری نووریشدا هەیە.' }
   },
   istikhara: {
+    en: { name: 'Dua for Istikhara', h1: 'Dua for Istikhara in Arabic', intro: 'Read the Arabic supplication for seeking guidance from Allah when making a decision.' },
     ar: { name: 'دعاء الاستخارة', h1: 'دعاء الاستخارة بالنص العربي', intro: 'نص دعاء الاستخارة بالعربية. وهو متاح أيضًا في تطبيق أذكار نور.' },
     ckb: { name: 'دوعای ئیستیخارە', h1: 'دوعای ئیستیخارە بە دەقی عەرەبی', intro: 'دەقی دوعای ئیستیخارە بە عەرەبی. لە بەرنامەی ئەزکاری نووریشدا هەیە.' }
   },
   'athkar-rmdan': {
+    en: { name: 'Ramadan adhkar and duas', h1: 'Ramadan adhkar and duas in Arabic', intro: 'Find Arabic supplications for Ramadan together in one collection.' },
     ar: { name: 'أذكار رمضان', h1: 'أذكار وأدعية شهر رمضان بالنص العربي', intro: 'أذكار وأدعية رمضان بالنص العربي. وهي متاحة أيضًا في تطبيق أذكار نور.' },
     ckb: { name: 'ئەزکاری مانگی ڕەمەزان', h1: 'ئەزکار و دوعاکانی مانگی ڕەمەزان بە دەقی عەرەبی', intro: 'ئەزکار و دوعاکانی ڕەمەزان بە دەقی عەرەبی. لە بەرنامەی ئەزکاری نووریشدا هەیە.' }
   },
   daily: {
+    en: { name: 'Daily adhkar', h1: 'Daily adhkar in Arabic', intro: 'Browse short remembrances to recite throughout the day. Use the counter in the app to keep your place.' },
     ar: { name: 'الأذكار اليومية', h1: 'الأذكار اليومية بالنص العربي وعدد التكرار', intro: 'الأذكار اليومية بالنص العربي مع عدد التكرار. وهي متاحة أيضًا في تطبيق أذكار نور.' },
     ckb: { name: 'ئەزکاری ڕۆژانە', h1: 'ئەزکاری ڕۆژانە بە دەقی عەرەبی و ژمارەی دووبارەکردنەوە', intro: 'ئەزکاری ڕۆژانە بە دەقی عەرەبی لەگەڵ ژمارەی دووبارەکردنەوە. لە بەرنامەی ئەزکاری نووریشدا هەیە.' }
   }

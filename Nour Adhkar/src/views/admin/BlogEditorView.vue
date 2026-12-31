@@ -20,7 +20,8 @@
           <input 
             type="text" 
             id="title" 
-            v-model="post.title" 
+            v-model="post.title"
+            :dir="post.locale === 'en' ? 'ltr' : 'rtl'"
             placeholder="عنوان مقاله را وارد کنید" 
             class="form-control"
           >
@@ -32,6 +33,7 @@
             <option value="fa">فارسی</option>
             <option value="ar">العربية</option>
             <option value="ckb">کوردی (سورانی)</option>
+            <option value="en">English</option>
           </select>
           <small class="form-text">برای ترجمهٔ یک مقاله، شناسهٔ گروه ترجمه را در نسخه‌های دیگر هم وارد کنید.</small>
         </div>
@@ -61,7 +63,8 @@
           <label for="excerpt">خلاصه مقاله</label>
           <textarea 
             id="excerpt" 
-            v-model="post.excerpt" 
+            v-model="post.excerpt"
+            :dir="post.locale === 'en' ? 'ltr' : 'rtl'"
             placeholder="خلاصه‌ای از مقاله را وارد کنید" 
             class="form-control"
             rows="3"
@@ -95,7 +98,8 @@
           </div>
           <textarea 
             id="content" 
-            v-model="post.content" 
+            v-model="post.content"
+            :dir="post.locale === 'en' ? 'ltr' : 'rtl'"
             placeholder="متن مقاله را وارد کنید" 
             class="form-control content-editor"
             rows="20"
@@ -244,7 +248,7 @@ export default {
         });
         if (response.data.success) {
           this.post.translation_group = response.data.post.translation_group || '';
-          const available = ['fa', 'ar', 'ckb'];
+          const available = ['fa', 'ar', 'ckb', 'en'];
           const used = (response.data.translations || []).map(item => item.locale);
           this.post.locale = available.find(locale => !used.includes(locale)) || 'ar';
           this.showToastMessage(`ترجمه برای «${response.data.post.title}» ساخته می‌شود`);

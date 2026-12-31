@@ -15,7 +15,7 @@ export default defineConfig({
         clientsClaim: true,
         // Static SEO pages are real files, not SPA routes: never fall back to index.html for them.
         // Their Arabic and Kurdish versions live under /ar and /ckb.
-        navigateFallbackDenylist: [/^\/adhkar/, /^\/blog/, /^\/lectures(?:[\/?]|$)/, /^\/ar(\/|$)/, /^\/ckb(\/|$)/, /^\/app$/, /^\/about$/, /^\/privacy$/, /^\/updates\/?$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/[0-9a-f]{32}\.txt$/]
+        navigateFallbackDenylist: [/^\/adhkar/, /^\/blog/, /^\/lectures(?:[\/?]|$)/, /^\/ar(\/|$)/, /^\/ckb(\/|$)/, /^\/en(\/|$)/, /^\/app$/, /^\/about$/, /^\/privacy$/, /^\/updates\/?$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/[0-9a-f]{32}\.txt$/]
       },
       includeAssets: [
         'icons/favicon.ico',

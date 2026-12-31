@@ -22,7 +22,7 @@ import './assets/css/dark-mode.css'
 
 // "/" is prerendered into index.html at build time (scripts/prerender-landing.mjs): hydrate it
 // instead of rebuilding it. Every other route mounts normally.
-const prerendered = document.getElementById('app')?.dataset.ssr === 'landing' && location.pathname === '/'
+const prerendered = document.getElementById('app')?.dataset.ssr === 'landing' && ['/', '/en', '/en/'].includes(location.pathname)
 const app = prerendered ? createSSRApp(App) : createApp(App)
 
 app.use(createPinia())

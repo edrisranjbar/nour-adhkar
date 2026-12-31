@@ -78,7 +78,7 @@ class ArticleController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:200',
-            'locale' => 'nullable|in:fa,ar,ckb',
+            'locale' => 'nullable|in:fa,ar,ckb,en',
             'translation_group' => 'nullable|uuid',
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string|max:200000',
